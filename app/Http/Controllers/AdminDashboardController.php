@@ -12,7 +12,7 @@ use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
-use App\Services\SmsService;
+use App\Services\MoolreSmsService;
 
 class AdminDashboardController extends Controller
 {
@@ -226,7 +226,7 @@ class AdminDashboardController extends Controller
             
             // Send SMS notification for refund
             if ($user->phone) {
-                $smsService = new SmsService();
+                $smsService = new MoolreSmsService();
                 $message = "Your order #{$order->id} has been cancelled and GHS " . number_format($refundAmount, 2) . " has been refunded to your wallet.";
                 $smsService->sendSms($user->phone, $message);
             }
@@ -234,7 +234,7 @@ class AdminDashboardController extends Controller
 
         // Send SMS if status changed to completed
         if ($request->status === 'completed' && $oldStatus !== 'completed' && $order->user->phone) {
-            $smsService = new SmsService();
+            $smsService = new MoolreSmsService();
             $message = "Your order #{$order->id} for {$order->products->first()->name} to {$order->beneficiary_number} has been completed. Total: GHS " . number_format($order->total, 2);
             $smsService->sendSms($order->user->phone, $message);
         }
@@ -261,7 +261,7 @@ class AdminDashboardController extends Controller
 
         // Handle automatic refunds when orders are cancelled
         if ($request->status === 'cancelled') {
-            $smsService = new SmsService();
+            $smsService = new MoolreSmsService();
             foreach ($orders as $order) {
                 if ($order->status !== 'cancelled') {
                     $user = $order->user;
@@ -291,7 +291,7 @@ class AdminDashboardController extends Controller
 
         // Send SMS notifications if status changed to completed
         if ($request->status === 'completed') {
-            $smsService = new SmsService();
+            $smsService = new MoolreSmsService();
             foreach ($orders as $order) {
                 if ($order->status !== 'completed' && $order->user->phone) {
                     $message = "Your order #{$order->id} has been completed. Total: GHS " . number_format($order->total, 2);
@@ -371,7 +371,7 @@ class AdminDashboardController extends Controller
     /**
      * Credit user's wallet.
      */
-    public function creditWallet(Request $request, User $user, SmsService $smsService)
+    public function creditWallet(Request $request, User $user, MoolreSmsService $smsService)
     {
         $request->validate([
             'amount' => 'required|numeric|min:0.01',
@@ -390,7 +390,7 @@ class AdminDashboardController extends Controller
     /**
      * Debit user's wallet.
      */
-    public function debitWallet(Request $request, User $user, SmsService $smsService)
+    public function debitWallet(Request $request, User $user, MoolreSmsService $smsService)
     {
         $request->validate([
             'amount' => 'required|numeric|min:0.01',

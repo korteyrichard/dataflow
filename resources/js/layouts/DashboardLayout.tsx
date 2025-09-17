@@ -93,9 +93,9 @@ export default function DashboardLayout({ user, header, children }: DashboardLay
                 <div className="px-2 space-y-1">
                     {renderNavigationItems(navigation, isMobile)}
                 </div>
-                
-                <a href='https://wa.link/59fwem'   className="w-[200px] ml-3 text-left mt-10 px-2 py-2 text-sm font-bold rounded-md text-white bg-green-600 hover:bg-green-700 transition-colors">
-                     Contact Support
+
+                <a href='https://wa.me/message/YDWRM6BLYFSRD1' className="w-[200px] ml-3 text-left mt-10 px-2 py-2 text-sm font-bold rounded-md text-white bg-green-600 hover:bg-green-700 transition-colors">
+                    Contact Support
                 </a>
 
 

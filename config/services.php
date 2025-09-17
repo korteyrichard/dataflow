@@ -40,4 +40,8 @@ return [
         'sender_id' => env('BULKCLIX_SENDER_ID'),
     ],
 
+    'moolre' => [
+        'api_key' => env('MOOLRE_API_KEY'),
+    ],
+
 ];

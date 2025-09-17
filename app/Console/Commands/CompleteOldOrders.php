@@ -6,7 +6,7 @@ use App\Models\Order;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
-use App\Services\SmsService;
+use App\Services\MoolreSmsService;
 
 class CompleteOldOrders extends Command
 {
@@ -27,7 +27,7 @@ class CompleteOldOrders extends Command
             })
             ->get();
 
-        $smsService = new SmsService();
+        $smsService = new MoolreSmsService();
         
         foreach ($orders as $order) {
             $order->update(['status' => 'completed']);

@@ -109,7 +109,7 @@ export default function Welcome() {
                                             Login
                                         </Link>
                                         <a
-                                            href="https://chat.whatsapp.com/JC5sasRR1eFLNY5DXF5l7S?mode=ems_share_c"
+                                            href="https://whatsapp.com/channel/0029VagHPxD8V0tjZXg3M80D"
                                             className="block px-6 py-3 text-gray-700 font-medium rounded-full text-center hover:bg-gradient-to-r hover:from-yellow-600 hover:to-yellow-600 hover:text-white hover:-translate-y-0.5 transition-all duration-300"
                                             onClick={() => setNavOpen(false)}
                                         >
@@ -139,13 +139,20 @@ export default function Welcome() {
                         <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black text-white mb-6 leading-tight">
         
                             <span className="bg-gradient-to-r from-yellow-300 to-yellow-500 bg-clip-text text-transparent">
-                                Welcome to dataflowgh
+                                Welcome To DataFlowGH
                             </span>
+                            
+                            
                             <br />
                             
                         </h1>
+
+                        <h2 className='text-2xl sm:text-3xl text-black mb-6 font-semibold leading-snug'>
+                            Safest Way To Send DataMobile Top-Up In Ghana,
+                        </h2>
                         <p className="text-xl sm:text-2xl text-black mb-12 max-w-3xl mx-auto leading-relaxed">
-                             Affordable data plans for everyone.
+                             DataFlowGH Makes Gifting Of Data Bundles Simple And Swift. Quickly Recharge Mobile
+                             Data And Call Credit In Just A Few Clicks.
 
                         </p>
                         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">

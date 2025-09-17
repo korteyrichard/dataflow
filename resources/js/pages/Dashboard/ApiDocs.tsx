@@ -183,6 +183,27 @@ export default function ApiDocs({ auth }: Props) {
                     )}
                 </div>
 
+                {/* API Base URL */}
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                    <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">API Base URL</h2>
+                    <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 p-4 rounded-md">
+                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                            All API requests should be made to:
+                        </p>
+                        <div className="flex items-center gap-2">
+                            <code className="bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-200 px-3 py-2 rounded text-sm font-mono">
+                                https://dataflowghana.com/api/v1
+                            </code>
+                            <button
+                                onClick={() => navigator.clipboard.writeText('https://dataflowghana.com/api/v1')}
+                                className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs"
+                            >
+                                Copy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 {/* API Documentation */}
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
                     <h2 className="text-xl font-semibold mb-6 text-gray-900 dark:text-gray-100">API Endpoints</h2>

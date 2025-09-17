@@ -6,12 +6,12 @@ use App\Models\Order;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use App\Services\SmsService;
+use App\Services\MoolreSmsService;
 
 class CodeCraftOrderPusherService
 {
-    private $apiKey = '';
-    private $clientEmail = '';
+    private $apiKey = ' ';
+    private $clientEmail = 'ourfatherabba@gmail.com';
 
     public function pushOrderToApi(Order $order)
     {
@@ -83,7 +83,7 @@ class CodeCraftOrderPusherService
                     
                     // Send SMS if Ishare order completed and user has phone
                     if ($network === 'AT' && $order->user && $order->user->phone) {
-                        $smsService = new SmsService();
+                        $smsService = new MoolreSmsService();
                         $message = "Your order #{$order->id} for {$order->products->first()->name} to {$item->pivot->beneficiary_number} has been completed. Total: GHS " . number_format($order->total, 2);
                         $smsService->sendSms($order->user->phone, $message);
                     }
