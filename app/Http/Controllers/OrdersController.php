@@ -87,7 +87,7 @@ class OrdersController extends Controller
                 // Create the order for this item
                 $order = Order::create([
                     'user_id' => $user->id,
-                    'status' => 'pending',
+                    'status' => strtolower($network) === 'ishare' ? 'completed' : 'pending',
                     'total' => $itemTotal,
                     'beneficiary_number' => $item->beneficiary_number,
                     'network' => $network,

@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 
 export default function BecomeAnAgent() {
     const { data, setData, post, processing, errors } = useForm({
-        amount: 100
+        amount: 50
     });
 
     const handleBecomeAgent = (e: React.FormEvent) => {
@@ -31,7 +31,7 @@ export default function BecomeAnAgent() {
                             className="w-full bg-slate-800 hover:bg-slate-700 text-white py-3 rounded-md font-medium transition-colors" 
                             disabled={processing}
                         >
-                            {processing ? 'Processing...' : 'Pay GHS 100 to Become An Agent'}
+                            {processing ? 'Processing...' : 'Pay GHS 50.00 to Become An Agent'}
                         </Button>
                         {errors.message && <div className="text-red-500 text-xs mt-1">{errors.message}</div>}
                     </form>

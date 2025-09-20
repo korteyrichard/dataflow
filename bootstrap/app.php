@@ -17,7 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withSchedule(function ($schedule) {
-        $schedule->command('orders:sync-status')->everyThirtyMinutes();
+        $schedule->command('orders:sync-status')->everyFifteenMinutes();
+        $schedule->command('orders:complete-old')->cron('*/20 * * * *');
     })
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);

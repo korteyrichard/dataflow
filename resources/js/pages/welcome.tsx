@@ -148,12 +148,11 @@ export default function Welcome() {
                         </h1>
 
                         <h2 className='text-2xl sm:text-3xl text-black mb-6 font-semibold leading-snug'>
-                            Safest Way To Send DataMobile Top-Up In Ghana,
+                            Safest Way To Send Mobile Top-Up In Ghana,
                         </h2>
                         <p className="text-xl sm:text-2xl text-black mb-12 max-w-3xl mx-auto leading-relaxed">
                              DataFlowGH Makes Gifting Of Data Bundles Simple And Swift. Quickly Recharge Mobile
                              Data And Call Credit In Just A Few Clicks.
-
                         </p>
                         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                             {auth.user ? (

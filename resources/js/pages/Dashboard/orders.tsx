@@ -241,9 +241,10 @@ export default function OrdersPage() {
                     <thead>
                       <tr className="bg-gray-50 dark:bg-gray-800">
                         <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Order</th>
+                        <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Network</th>
                         <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Status</th>
+                        <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Beneficiary</th>
                         <th className="px-3 py-3 text-right text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Total</th>
-                        <th className="px-3 py-3 text-center text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Size</th>
                       </tr>
                     </thead>
                     <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-100 dark:divide-gray-800">
@@ -255,28 +256,38 @@ export default function OrdersPage() {
                               <div className="text-xs text-gray-500 dark:text-gray-400">
                                 {new Date(order.created_at).toLocaleDateString()}
                               </div>
+                              <div className="text-xs text-gray-500 dark:text-gray-400">
+                                {new Date(order.created_at).toLocaleTimeString()}
+                              </div>
                             </td>
                             <td className="px-3 py-3">
-                              <span className={`px-2 py-1 rounded text-xs font-bold ${getStatusBadgeColor(order.status)}`}>
+                              <span className={`px-2 py-1 rounded-full text-xs font-bold ${getNetworkBadgeColor(order.network)}`}>
+                                {order.network || 'N/A'}
+                              </span>
+                            </td>
+                            <td className="px-3 py-3">
+                              <span className={`px-2 py-1 rounded-full text-xs font-bold ${getStatusBadgeColor(order.status)}`}>
                                 {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
                               </span>
+                            </td>
+                            <td className="px-3 py-3">
+                              <div className="text-xs text-gray-700 dark:text-gray-200">
+                                {order.products[0]?.pivot?.beneficiary_number || order.beneficiary_number || '-'}
+                              </div>
                             </td>
                             <td className="px-3 py-3 text-right">
                               <div className="text-sm font-bold text-gray-900 dark:text-gray-100">
                                 GHS {order.total.toLocaleString()}
                               </div>
-                            </td>
-                            <td className="px-3 py-3 text-center">
-                              <div className="text-xs text-gray-700 dark:text-gray-200">
+                              <div className="text-xs text-gray-500 dark:text-gray-400">
                                 {order.products[0]?.size || '-'}
                               </div>
                             </td>
                           </tr>
                           {expandedOrder === order.id && (
                             <tr>
-                              <td colSpan={4} className="px-3 py-3 bg-gray-50 dark:bg-gray-800">
+                              <td colSpan={5} className="px-3 py-3 bg-gray-50 dark:bg-gray-800">
                                 <div className="text-xs space-y-2">
-                                  <div><span className="font-medium">Network:</span> {order.network || 'N/A'}</div>
                                   <div><span className="font-medium">Items:</span> {order.products.length}</div>
                                   <div className="space-y-1">
                                     <div className="font-medium">Products:</div>

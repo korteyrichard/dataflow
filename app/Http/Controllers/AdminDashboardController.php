@@ -178,10 +178,13 @@ class AdminDashboardController extends Controller
             return $order;
         });
 
+        $dailyTotalSales = Order::whereDate('created_at', today())->sum('total');
+
         return Inertia::render('Admin/Orders', [
             'orders' => $paginatedOrders,
             'filterNetwork' => $request->input('network', ''),
             'filterStatus' => $request->input('status', ''),
+            'dailyTotalSales' => $dailyTotalSales,
         ]);
     }
 
@@ -612,9 +615,17 @@ class AdminDashboardController extends Controller
             
             foreach ($orders as $order) {
                 foreach ($order->products as $product) {
+                    $size = 'N/A';
+                    if ($product->pivot->product_variant_id) {
+                        $variant = \App\Models\ProductVariant::find($product->pivot->product_variant_id);
+                        if ($variant && isset($variant->variant_attributes['size'])) {
+                            $size = preg_replace('/[^0-9.]/', '', $variant->variant_attributes['size']);
+                        }
+                    }
+                    
                     fputcsv($file, [
                         $product->pivot->beneficiary_number ?? 'N/A',
-                        $product->pivot->quantity ?? 0
+                        $size
                     ]);
                 }
             }

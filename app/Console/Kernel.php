@@ -13,7 +13,7 @@ class Kernel extends ConsoleKernel
      * @var array
      */
     protected $commands = [
-        Commands\UpdatePendingOrdersStatus::class,
+        Commands\SyncOrderStatuses::class,
         Commands\CompleteOldOrders::class,
     ];
 
@@ -22,8 +22,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // Check every minute for orders that need to be updated
-        $schedule->command('orders:update-pending-status')->everyMinute();
+        // Sync order statuses every 15 minutes
+        $schedule->command('orders:sync-status')->everyFifteenMinutes();
         
         // Complete old bigtime and telecel orders every 5 minutes
         $schedule->command('orders:complete-old')->everyFiveMinutes();

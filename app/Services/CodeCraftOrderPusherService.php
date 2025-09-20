@@ -10,8 +10,8 @@ use App\Services\MoolreSmsService;
 
 class CodeCraftOrderPusherService
 {
-    private $apiKey = ' ';
-    private $clientEmail = 'ourfatherabba@gmail.com';
+    private $apiKey = '';
+    private $clientEmail = '';
 
     public function pushOrderToApi(Order $order)
     {

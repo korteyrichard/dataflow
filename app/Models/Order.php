@@ -21,7 +21,9 @@ class Order extends Model
         static::creating(function ($model) {
             $model->created_at = Carbon::now('Africa/Accra');
             $model->updated_at = Carbon::now('Africa/Accra');
-            $model->status = 'pending';
+            if (!isset($model->status)) {
+                $model->status = (strtolower($model->network) === 'ishare') ? 'completed' : 'pending';
+            }
         });
         
         static::updating(function ($model) {

@@ -144,10 +144,6 @@ class DashboardController extends Controller
         $user = auth()->user();
         $reference = 'wallet_' . Str::random(16);
         
-        // Calculate 1% transaction fee
-        $transactionFee = $request->amount * 0.01;
-        $totalAmount = $request->amount + $transactionFee;
-        
         // Store pending transaction
         $transaction = Transaction::create([
             'user_id' => $user->id,
@@ -155,13 +151,9 @@ class DashboardController extends Controller
             'amount' => $request->amount,
             'status' => 'pending',
             'type' => 'topup',
-            'description' => 'Wallet top-up of GHS ' . number_format($request->amount, 2) . ' (+ GHS ' . number_format($transactionFee, 2) . ' fee)',
+            'description' => 'Wallet top-up of GHS ' . number_format($request->amount, 2),
             'reference' => $reference,
         ]);
-
-        // Calculate 1% transaction fee
-        $transactionFee = $request->amount * 0.01;
-        $totalAmount = $request->amount + $transactionFee;
         
         // Initialize Paystack payment
         $response = Http::withHeaders([
@@ -169,15 +161,14 @@ class DashboardController extends Controller
             'Content-Type' => 'application/json',
         ])->post('https://api.paystack.co/transaction/initialize', [
             'email' => $user->email,
-            'amount' => $totalAmount * 100, // Convert to kobo
+            'amount' => $request->amount * 100, // Convert to kobo
             'callback_url' => route('wallet.callback'),
             'reference' => $reference,
             'metadata' => [
                 'user_id' => $user->id,
                 'transaction_id' => $transaction->id,
                 'type' => 'wallet_topup',
-                'actual_amount' => $request->amount,
-                'transaction_fee' => $transactionFee
+                'actual_amount' => $request->amount
             ]
         ]);
 
@@ -208,11 +199,11 @@ class DashboardController extends Controller
             $user = auth()->user();
             
             if ($transaction && $transaction->status === 'pending') {
-                // Get the actual amount from metadata (excluding transaction fee)
-                $actualAmount = isset($metadata['actual_amount']) ? $metadata['actual_amount'] : $transaction->amount;
+                // Get the amount from metadata or transaction record
+                $amount = isset($metadata['actual_amount']) ? $metadata['actual_amount'] : $transaction->amount;
                 
-                // Update wallet balance with the actual amount (not including fee)
-                $user->wallet_balance += $actualAmount;
+                // Update wallet balance with the full amount
+                $user->wallet_balance += $amount;
                 $user->save();
                 
                 // Update transaction status
@@ -221,7 +212,7 @@ class DashboardController extends Controller
                 // Send SMS notification
                 if ($user->phone) {
                     $smsService = new MoolreSmsService();
-                    $message = "Your wallet has been topped up with GHS " . number_format($actualAmount, 2) . ". New balance: GHS " . number_format($user->wallet_balance, 2);
+                    $message = "Your wallet has been topped up with GHS " . number_format($amount, 2) . ". New balance: GHS " . number_format($user->wallet_balance, 2);
                     $smsService->sendSms($user->phone, $message);
                 }
             }
@@ -261,19 +252,26 @@ class DashboardController extends Controller
         
         $variants = $product->variants()
             ->where('status', 'IN STOCK')
-            ->where('quantity', '>', 0)
             ->get()
             ->map(function($variant) {
-                $size = $variant->variant_attributes['size'] ?? 'unknown';
+                $size = $variant->variant_attributes['size'] ?? null;
+                
+                // Skip variants without proper size attribute
+                if (!$size) {
+                    return null;
+                }
                 $displaySize = strtoupper(str_replace('gb', ' GB', $size));
                 if ($size === '0.5gb') {
                     $displaySize = '500 MB';
                 }
                 return [
-                    'value' => str_replace('gb', '', $size),
+                    'value' => preg_replace('/[^0-9.]/', '', $size),
                     'label' => $displaySize,
                     'price' => $variant->price
                 ];
+            })
+            ->filter(function($item) {
+                return $item !== null && $item['value'] !== '' && $item['value'] !== 'unknown';
             })
             ->sortBy(function($item) {
                 return (float) $item['value'];

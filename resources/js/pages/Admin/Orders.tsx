@@ -50,6 +50,7 @@ interface AdminOrdersPageProps {
   auth: any;
   filterNetwork: string;
   filterStatus: string;
+  dailyTotalSales: number;
   [key: string]: any;
 }
 
@@ -59,6 +60,7 @@ export default function AdminOrders() {
     auth,
     filterNetwork: initialNetworkFilter,
     filterStatus: initialStatusFilter,
+    dailyTotalSales,
   } = usePage<AdminOrdersPageProps>().props;
 
   const [expandedOrder, setExpandedOrder] = useState<number | null>(null);
@@ -147,6 +149,11 @@ export default function AdminOrders() {
     >
       <Head title="Admin Orders" />
       <div className="max-w-6xl mx-auto py-10 px-2 sm:px-4">
+        {/* Daily Sales Summary */}
+        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 mb-6">
+          <h3 className="text-lg font-semibold text-blue-700 dark:text-blue-300 mb-2">Today's Sales Summary</h3>
+          <p className="text-2xl font-bold text-blue-800 dark:text-blue-200">GHS {dailyTotalSales || '0.00'}</p>
+        </div>
         {/* Bulk Actions */}
         {selectedOrders.length > 0 && (
           <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 mb-6">

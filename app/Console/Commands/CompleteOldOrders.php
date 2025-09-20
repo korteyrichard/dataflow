@@ -11,14 +11,14 @@ use App\Services\MoolreSmsService;
 class CompleteOldOrders extends Command
 {
     protected $signature = 'orders:complete-old';
-    protected $description = 'Complete orders that are pending/processing for bigtime and telecel networks after 30 minutes';
+    protected $description = 'Complete orders that are pending/processing for bigtime and telecel networks after 20 minutes';
 
     public function handle()
     {
-        $thirtyMinutesAgo = Carbon::now()->subMinutes(30);
+        $twentyMinutesAgo = Carbon::now()->subMinutes(20);
         
         $orders = Order::whereIn('status', ['pending', 'processing'])
-            ->where('created_at', '<=', $thirtyMinutesAgo)
+            ->where('created_at', '<=', $twentyMinutesAgo)
             ->whereHas('products', function ($query) {
                 $query->where(function ($q) {
                     $q->where('name', 'like', '%bigtime%')
