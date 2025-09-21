@@ -38,6 +38,7 @@ interface PaginatedUsers {
 interface UsersPageProps extends PageProps {
   users: PaginatedUsers;
   filterEmail: string;
+  filterPhone: string;
   filterRole: string;
   userStats: {
     total: number;
@@ -48,15 +49,18 @@ interface UsersPageProps extends PageProps {
   };
 }
 
-const UsersPage = ({ auth, users, filterEmail, filterRole, userStats }: UsersPageProps) => {
+const UsersPage = ({ auth, users, filterEmail, filterPhone, filterRole, userStats }: UsersPageProps) => {
   const [searchEmail, setSearchEmail] = useState(filterEmail);
+  const [searchPhone, setSearchPhone] = useState(filterPhone);
   const [selectedRole, setSelectedRole] = useState(filterRole);
 
   const handleSearch = () => {
-    router.get(route('admin.users'), {
-      email: searchEmail,
-      role: selectedRole,
-    }, {
+    const params: Record<string, string> = {};
+    if (searchEmail) params.email = searchEmail;
+    if (searchPhone) params.phone = searchPhone;
+    if (selectedRole) params.role = selectedRole;
+    
+    router.get(route('admin.users'), params, {
       preserveState: true,
       replace: true,
     });
@@ -64,6 +68,7 @@ const UsersPage = ({ auth, users, filterEmail, filterRole, userStats }: UsersPag
 
   const handleReset = () => {
     setSearchEmail('');
+    setSearchPhone('');
     setSelectedRole('');
     router.get(route('admin.users'), {}, {
       preserveState: true,
@@ -139,8 +144,8 @@ const UsersPage = ({ auth, users, filterEmail, filterRole, userStats }: UsersPag
 
       {/* Search and Filter Section */}
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 mb-6">
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="flex-1">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Search by Email</label>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 w-4 h-4" />
@@ -155,7 +160,22 @@ const UsersPage = ({ auth, users, filterEmail, filterRole, userStats }: UsersPag
             </div>
           </div>
           
-          <div className="sm:w-48">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Search by Phone</label>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 w-4 h-4" />
+              <Input
+                type="text"
+                placeholder="Enter phone number..."
+                value={searchPhone}
+                onChange={(e) => setSearchPhone(e.target.value)}
+                className="pl-10"
+                onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+              />
+            </div>
+          </div>
+          
+          <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Filter by Role</label>
             <select
               value={selectedRole}
@@ -170,7 +190,7 @@ const UsersPage = ({ auth, users, filterEmail, filterRole, userStats }: UsersPag
             </select>
           </div>
           
-          <div className="flex gap-2 sm:items-end">
+          <div className="flex gap-2 items-end">
             <Button onClick={handleSearch} className="px-6">
               Search
             </Button>
@@ -188,6 +208,7 @@ const UsersPage = ({ auth, users, filterEmail, filterRole, userStats }: UsersPag
             <tr>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Name</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Email</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Phone</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Role</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Wallet Balance</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Actions</th>
@@ -198,6 +219,7 @@ const UsersPage = ({ auth, users, filterEmail, filterRole, userStats }: UsersPag
               <tr key={user.id}>
                 <td className="px-6 py-4 whitespace-nowrap text-gray-900 dark:text-gray-100">{user.name}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-gray-900 dark:text-gray-100">{user.email}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-gray-900 dark:text-gray-100">{user.phone || '-'}</td>
                 <td className="px-6 py-4 whitespace-nowrap text-gray-900 dark:text-gray-100">{user.role}</td>
                 <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900 dark:text-gray-100">₵{user.wallet_balance || '0.00'}</td>
                 <td className="px-6 py-4 whitespace-nowrap">
@@ -232,7 +254,7 @@ const UsersPage = ({ auth, users, filterEmail, filterRole, userStats }: UsersPag
               </tr>
             )) : (
               <tr>
-                <td colSpan={5} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                <td colSpan={6} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
                   No users found matching your criteria.
                 </td>
               </tr>
@@ -249,6 +271,7 @@ const UsersPage = ({ auth, users, filterEmail, filterRole, userStats }: UsersPag
               <div>
                 <div className="font-bold text-lg text-gray-900 dark:text-gray-100">{user.name}</div>
                 <div className="text-gray-500 dark:text-gray-400 text-sm">{user.email}</div>
+                <div className="text-gray-500 dark:text-gray-400 text-sm">{user.phone || 'No phone'}</div>
               </div>
               <div className="flex items-center space-x-2">
                 <Button

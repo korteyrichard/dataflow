@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 
 class OrderPusherService
 {
-    private $baseUrl = 'https://agent.jaybartservices.com/api/v1';
+    private $baseUrl = '';
     private $apiKey = '';
 
     public function pushOrderToApi(Order $order)

@@ -50,6 +50,8 @@ interface AdminOrdersPageProps {
   auth: any;
   filterNetwork: string;
   filterStatus: string;
+  searchOrderId: string;
+  searchBeneficiaryNumber: string;
   dailyTotalSales: number;
   [key: string]: any;
 }
@@ -60,24 +62,38 @@ export default function AdminOrders() {
     auth,
     filterNetwork: initialNetworkFilter,
     filterStatus: initialStatusFilter,
+    searchOrderId: initialSearchOrderId,
+    searchBeneficiaryNumber: initialSearchBeneficiaryNumber,
     dailyTotalSales,
   } = usePage<AdminOrdersPageProps>().props;
 
   const [expandedOrder, setExpandedOrder] = useState<number | null>(null);
   const [networkFilter, setNetworkFilter] = useState(initialNetworkFilter);
   const [statusFilter, setStatusFilter] = useState(initialStatusFilter);
+  const [searchOrderId, setSearchOrderId] = useState(initialSearchOrderId);
+  const [searchBeneficiaryNumber, setSearchBeneficiaryNumber] = useState(initialSearchBeneficiaryNumber);
   const [selectedOrders, setSelectedOrders] = useState<number[]>([]);
   const [bulkStatus, setBulkStatus] = useState('');
 
   const networks = Array.from(new Set(orders.data.map(o => o.network).filter(Boolean)));
 
   const handleFilterChange = (filterName: string, value: string) => {
-    const newFilters = {
-      network: filterName === 'network' ? value : networkFilter,
-      status: filterName === 'status' ? value : statusFilter,
-    };
-    setNetworkFilter(newFilters.network);
-    setStatusFilter(newFilters.status);
+    const newFilters: Record<string, string> = {};
+    
+    const network = filterName === 'network' ? value : networkFilter;
+    const status = filterName === 'status' ? value : statusFilter;
+    const orderId = filterName === 'order_id' ? value : searchOrderId;
+    const beneficiaryNumber = filterName === 'beneficiary_number' ? value : searchBeneficiaryNumber;
+    
+    if (network) newFilters.network = network;
+    if (status) newFilters.status = status;
+    if (orderId) newFilters.order_id = orderId;
+    if (beneficiaryNumber) newFilters.beneficiary_number = beneficiaryNumber;
+    
+    setNetworkFilter(network);
+    setStatusFilter(status);
+    setSearchOrderId(orderId);
+    setSearchBeneficiaryNumber(beneficiaryNumber);
     router.get(route('admin.orders'), newFilters, { preserveState: true, replace: true });
   };
 
@@ -214,9 +230,31 @@ export default function AdminOrders() {
           </div>
         )}
 
-        {/* Filters */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 mb-8">
-          <div className="flex flex-col gap-1 w-full md:w-1/2">
+        {/* Search and Filters */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Search by Order ID</label>
+            <input
+              type="text"
+              placeholder="Enter order ID..."
+              className="px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 dark:text-white shadow-sm focus:ring focus:ring-blue-500 text-sm"
+              value={searchOrderId}
+              onChange={(e) => handleFilterChange('order_id', e.target.value)}
+            />
+          </div>
+          
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Search by Beneficiary Number</label>
+            <input
+              type="text"
+              placeholder="Enter beneficiary number..."
+              className="px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 dark:text-white shadow-sm focus:ring focus:ring-blue-500 text-sm"
+              value={searchBeneficiaryNumber}
+              onChange={(e) => handleFilterChange('beneficiary_number', e.target.value)}
+            />
+          </div>
+          
+          <div className="flex flex-col gap-1">
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Filter by Network</label>
             <select
               className="px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 dark:text-white shadow-sm focus:ring focus:ring-blue-500 text-sm"
@@ -230,7 +268,7 @@ export default function AdminOrders() {
             </select>
           </div>
 
-          <div className="flex flex-col gap-1 w-full md:w-1/2">
+          <div className="flex flex-col gap-1">
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Filter by Status</label>
             <select
               className="px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 dark:text-white shadow-sm focus:ring focus:ring-blue-500 text-sm"
@@ -288,8 +326,8 @@ export default function AdminOrders() {
                       <td className="px-3 sm:px-5 py-3 sm:py-4 font-semibold">{order.id}</td>
                       <td className="px-3 sm:px-5 py-3 sm:py-4">
                         <div className="text-sm">
-                          <div className="font-medium">{order.user.name}</div>
-                          <div className="text-gray-500 text-xs">{order.user.email}</div>
+                          <div className="font-medium">{order.user?.name || 'Unknown User'}</div>
+                          <div className="text-gray-500 text-xs">{order.user?.email || 'No email'}</div>
                         </div>
                       </td>
                       <td className="px-3 sm:px-5 py-3 sm:py-4 whitespace-nowrap">{new Date(order.created_at).toLocaleString()}</td>
@@ -333,16 +371,16 @@ export default function AdminOrders() {
                             <p><strong>Status:</strong> {order.status}</p>
                             <p><strong>Products:</strong></p>
                             <ul className="list-disc pl-4 sm:pl-5 space-y-1">
-                              {order.products.map((product) => (
-                                <li key={product.id} className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-0">
+                              {order.products?.map((product) => (
+                                <li key={product?.id || Math.random()} className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-0">
                                   <span>
-                                    {product.name}{product.size ? ` (${product.size})` : ''} - GHS {product.pivot.price}
+                                    {product?.name || 'Unknown Product'}{product?.size ? ` (${product.size})` : ''} - GHS {product?.pivot?.price || '0.00'}
                                   </span>
                                   <span className="text-xs text-gray-600 dark:text-gray-400">
-                                    Beneficiary: {product.pivot.beneficiary_number || '-'}
+                                    Beneficiary: {product?.pivot?.beneficiary_number || '-'}
                                   </span>
                                 </li>
-                              ))}
+                              )) || []}
                             </ul>
                           </div>
                         </td>

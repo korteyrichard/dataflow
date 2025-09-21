@@ -232,12 +232,21 @@ export default function ApiDocs({ auth }: Props) {
                             <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
                                 Use these network IDs for API requests:
                             </p>
-                            <pre className="text-xs bg-gray-100 dark:bg-gray-800 p-2 rounded overflow-x-auto">
+                            {auth.user.role === 'agent' ? (
+                                <pre className="text-xs bg-gray-100 dark:bg-gray-800 p-2 rounded overflow-x-auto">
 {`MTN: 5
 TELECEL: 6
 ISHARE: 7
 BIGTIME: 8`}
-                            </pre>
+                                </pre>
+                            ) : (
+                                <pre className="text-xs bg-gray-100 dark:bg-gray-800 p-2 rounded overflow-x-auto">
+{`MTN: 9
+TELECEL: 10
+ISHARE: 11
+BIGTIME: 12`}
+                                </pre>
+                            )}
                         </div>
                     </div>
 

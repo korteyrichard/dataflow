@@ -88,6 +88,11 @@ class AdminDashboardController extends Controller
             $users->where('email', 'like', '%' . $request->input('email') . '%');
         }
 
+        // Search by phone
+        if ($request->has('phone') && $request->input('phone') !== '') {
+            $users->where('phone', 'like', '%' . $request->input('phone') . '%');
+        }
+
         // Filter by role
         if ($request->has('role') && $request->input('role') !== '') {
             $users->where('role', $request->input('role'));
@@ -101,8 +106,9 @@ class AdminDashboardController extends Controller
         $totalWalletBalance = User::sum('wallet_balance');
 
         return Inertia::render('Admin/Users', [
-            'users' => $users->select('id', 'name', 'email', 'role', 'wallet_balance', 'created_at', 'updated_at')->paginate(15),
+            'users' => $users->select('id', 'name', 'email', 'phone', 'role', 'wallet_balance', 'created_at', 'updated_at')->paginate(15),
             'filterEmail' => $request->input('email', ''),
+            'filterPhone' => $request->input('phone', ''),
             'filterRole' => $request->input('role', ''),
             'userStats' => [
                 'total' => $totalUsers,
@@ -162,6 +168,18 @@ class AdminDashboardController extends Controller
             $orders->where('status', $request->input('status'));
         }
 
+        // Search by order ID
+        if ($request->has('order_id') && $request->input('order_id') !== '') {
+            $orders->where('id', 'like', '%' . $request->input('order_id') . '%');
+        }
+
+        // Search by beneficiary number
+        if ($request->has('beneficiary_number') && $request->input('beneficiary_number') !== '') {
+            $orders->whereHas('products', function($productQuery) use ($request) {
+                $productQuery->where('order_product.beneficiary_number', 'like', '%' . $request->input('beneficiary_number') . '%');
+            });
+        }
+
         $paginatedOrders = $orders->paginate(50);
         
         // Transform orders to include variant information
@@ -184,6 +202,8 @@ class AdminDashboardController extends Controller
             'orders' => $paginatedOrders,
             'filterNetwork' => $request->input('network', ''),
             'filterStatus' => $request->input('status', ''),
+            'searchOrderId' => $request->input('order_id', ''),
+            'searchBeneficiaryNumber' => $request->input('beneficiary_number', ''),
             'dailyTotalSales' => $dailyTotalSales,
         ]);
     }
