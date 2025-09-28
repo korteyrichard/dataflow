@@ -27,12 +27,12 @@ export default function Register() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center p-4">
+        <div className="min-h-screen bg-gradient-to-br from-cyan-600 via-teal-700 to-blue-800 flex items-center justify-center p-4">
             <Head title="Register" />
             <div className="w-full max-w-sm">
                 <div className="bg-white rounded-lg shadow-lg p-8">
                     <div className="flex flex-col items-center mb-8">
-                        <img src='/dataflow.jpg' alt="Logo" className="w-24 h-24 mb-6 rounded-lg" />
+                        <img src='/bulkdata.jpg' alt="Logo" className="w-40 h-20 mb-6 rounded-lg" />
                     </div>
                     <form onSubmit={submit} className="space-y-4">
                         <div>

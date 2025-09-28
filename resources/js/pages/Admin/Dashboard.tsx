@@ -36,10 +36,10 @@ interface AdminDashboardProps extends PageProps {
   codecraftOrderPusherEnabled: boolean;
 }
 
-const StatCard = ({ title, value }: { title: string; value: number | string }) => (
-  <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-md hover:shadow-lg transition-shadow">
-    <h3 className="text-sm font-medium text-gray-500 dark:text-gray-300">{title}</h3>
-    <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{value}</p>
+const StatCard = ({ title, value, gradient }: { title: string; value: number | string; gradient: string }) => (
+  <div className={`${gradient} p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/20`}>
+    <h3 className="text-sm font-medium text-white/90">{title}</h3>
+    <p className="text-3xl font-bold text-white mt-2">{value}</p>
   </div>
 );
 
@@ -80,10 +80,10 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <section>
           <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-200 mb-4">Overall Summary</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <StatCard title="Total Users" value={users.length} />
-            <StatCard title="Total Products" value={products.length} />
-            <StatCard title="Total Orders" value={orders.length} />
-            <StatCard title="Total Transactions" value={transactions.length} />
+            <StatCard title="Total Users" value={users.length} gradient="bg-gradient-to-br from-blue-500 to-blue-600" />
+            <StatCard title="Total Products" value={products.length} gradient="bg-gradient-to-br from-emerald-500 to-emerald-600" />
+            <StatCard title="Total Orders" value={orders.length} gradient="bg-gradient-to-br from-purple-500 to-purple-600" />
+            <StatCard title="Total Transactions" value={transactions.length} gradient="bg-gradient-to-br from-orange-500 to-orange-600" />
           </div>
         </section>
 
@@ -91,9 +91,9 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <section>
           <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-200 mb-4">Today's Statistics</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <StatCard title="New Users Today" value={todayUsers.length} />
-            <StatCard title="Orders Today" value={todayOrders.length} />
-            <StatCard title="Transactions Today" value={todayTransactions.length} />
+            <StatCard title="New Users Today" value={todayUsers.length} gradient="bg-gradient-to-br from-cyan-500 to-cyan-600" />
+            <StatCard title="Orders Today" value={todayOrders.length} gradient="bg-gradient-to-br from-pink-500 to-pink-600" />
+            <StatCard title="Transactions Today" value={todayTransactions.length} gradient="bg-gradient-to-br from-indigo-500 to-indigo-600" />
           </div>
         </section>
 
@@ -102,11 +102,11 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-200 mb-4">System Controls</h3>
           <div className="space-y-4">
             {/* Jaybart Order Pusher */}
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-md">
+            <div className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-gray-800 dark:to-gray-700 p-6 rounded-2xl shadow-lg border border-slate-200 dark:border-gray-600">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-lg font-medium text-gray-900 dark:text-white">Jaybart Order Pusher</h4>
-                  <p className="text-sm text-gray-500 dark:text-gray-300">
+                  <h4 className="text-lg font-medium text-slate-800 dark:text-white">Jaybart Order Pusher</h4>
+                  <p className="text-sm text-slate-600 dark:text-gray-300">
                     {jaybartOrderPusherEnabled ? 'Orders are being pushed to Jaybart API' : 'Jaybart order pushing is disabled'}
                   </p>
                 </div>
@@ -126,11 +126,11 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             {/* CodeCraft Order Pusher */}
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-md">
+            <div className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-gray-800 dark:to-gray-700 p-6 rounded-2xl shadow-lg border border-slate-200 dark:border-gray-600">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-lg font-medium text-gray-900 dark:text-white">CodeCraft Order Pusher</h4>
-                  <p className="text-sm text-gray-500 dark:text-gray-300">
+                  <h4 className="text-lg font-medium text-slate-800 dark:text-white">CodeCraft Order Pusher</h4>
+                  <p className="text-sm text-slate-600 dark:text-gray-300">
                     {codecraftOrderPusherEnabled ? 'Orders are being pushed to CodeCraft API' : 'CodeCraft order pushing is disabled'}
                   </p>
                 </div>

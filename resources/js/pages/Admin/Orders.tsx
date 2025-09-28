@@ -166,15 +166,15 @@ export default function AdminOrders() {
       <Head title="Admin Orders" />
       <div className="max-w-6xl mx-auto py-10 px-2 sm:px-4">
         {/* Daily Sales Summary */}
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 mb-6">
-          <h3 className="text-lg font-semibold text-blue-700 dark:text-blue-300 mb-2">Today's Sales Summary</h3>
-          <p className="text-2xl font-bold text-blue-800 dark:text-blue-200">GHS {dailyTotalSales || '0.00'}</p>
+        <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 p-6 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/20 mb-6">
+          <h3 className="text-lg font-semibold text-white/90 mb-2">Today's Sales Summary</h3>
+          <p className="text-3xl font-bold text-white">GHS {dailyTotalSales || '0.00'}</p>
         </div>
         {/* Bulk Actions */}
         {selectedOrders.length > 0 && (
-          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 mb-6">
+          <div className="bg-gradient-to-r from-indigo-50 to-indigo-100 dark:from-indigo-800 dark:to-indigo-700 border border-indigo-200 dark:border-indigo-600 rounded-2xl p-6 shadow-lg mb-6">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-              <span className="text-sm font-medium text-blue-700 dark:text-blue-300">
+              <span className="text-sm font-medium text-indigo-800 dark:text-indigo-200">
                 {selectedOrders.length} order(s) selected
               </span>
               <div className="flex gap-2">
@@ -197,29 +197,36 @@ export default function AdminOrders() {
                   Update
                 </button>
                 <button
-                  onClick={() => {
-                    const form = document.createElement('form');
-                    form.method = 'POST';
-                    form.action = route('admin.orders.export');
-                    form.style.display = 'none';
-                    
-                    const csrfInput = document.createElement('input');
-                    csrfInput.type = 'hidden';
-                    csrfInput.name = '_token';
-                    csrfInput.value = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-                    form.appendChild(csrfInput);
-                    
-                    selectedOrders.forEach(orderId => {
-                      const input = document.createElement('input');
-                      input.type = 'hidden';
-                      input.name = 'order_ids[]';
-                      input.value = orderId.toString();
-                      form.appendChild(input);
-                    });
-                    
-                    document.body.appendChild(form);
-                    form.submit();
-                    document.body.removeChild(form);
+                  onClick={async () => {
+                    try {
+                      // Fetch fresh CSRF token
+                      const response = await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' });
+                      
+                      const form = document.createElement('form');
+                      form.method = 'POST';
+                      form.action = route('admin.orders.export');
+                      form.style.display = 'none';
+                      
+                      const csrfInput = document.createElement('input');
+                      csrfInput.type = 'hidden';
+                      csrfInput.name = '_token';
+                      csrfInput.value = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                      form.appendChild(csrfInput);
+                      
+                      selectedOrders.forEach(orderId => {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'order_ids[]';
+                        input.value = orderId.toString();
+                        form.appendChild(input);
+                      });
+                      
+                      document.body.appendChild(form);
+                      form.submit();
+                      document.body.removeChild(form);
+                    } catch (error) {
+                      alert('Failed to export orders. Please try again.');
+                    }
                   }}
                   className="px-4 py-1.5 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700"
                 >

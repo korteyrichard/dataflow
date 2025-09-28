@@ -44,12 +44,10 @@ export default function DashboardLayout({ user, header, children }: DashboardLay
         { name: 'Afa', href: route('dashboard.afa'), icon: 'Receipt', current: route().current('dashboard.afa') },
         { name: 'Transactions', href: route('dashboard.transactions'), icon: 'Receipt', current: route().current('dashboard.transactions') },
         { name: 'Wallet', href: route('dashboard.wallet'), icon: 'Wallet', current: route().current('dashboard.wallet') },
-        { name: 'Join Us', href: route('dashboard.joinUs'), icon: 'Contact', current: route().current('dashboard.joinUs') },
-        ...(user.role === 'agent' || user.role === 'admin' ? [{ name: 'API Docs', href: route('dashboard.api-docs'), icon: 'Code' as IconName, current: route().current('dashboard.api-docs') }] : []),
+        { name: 'community', href: route('dashboard.joinUs'), icon: 'Contact', current: route().current('dashboard.joinUs') },
+        ...(user.role === 'agent' || user.role === 'dealer' || user.role === 'admin' ? [{ name: 'API Docs', href: route('dashboard.api-docs'), icon: 'Code' as IconName, current: route().current('dashboard.api-docs') }] : []),
         { name: 'Settings', href: route('profile.edit'), icon: 'Settings', current: route().current('profile.edit') || route().current('password.edit') || route().current('appearance') },
-        { name: 'terms of service', href: route('dashboard.terms'), icon: 'Lock', current: false },
-
-
+        { name: 'terms', href: route('dashboard.terms'), icon: 'Lock', current: false },
     ];
 
    
@@ -81,11 +79,11 @@ export default function DashboardLayout({ user, header, children }: DashboardLay
     };
 
     const SidebarContent = ({ isMobile = false }: { isMobile?: boolean }) => (
-        <div className="flex flex-col flex-grow bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 pt-5 pb-4 overflow-y-auto h-full">
+        <div className="flex flex-col flex-grow bg-gradient-to-br from-cyan-600 via-teal-700 to-blue-800 pt-5 pb-4 overflow-y-auto h-full">
             <div className="flex items-center flex-shrink-0 px-4">
                 <Link href="/">
                     <div className="text-white text-lg font-bold flex flex-row gap-4 items-center justify-between">
-                        <img src='/dataflow.jpg' alt="Dataflow Logo" className="w-24 h-24 mb-4 mx-auto rounded-3xl " />
+                        <img src='/bulkdata.png' alt="Dataflow Logo" className="w-60 h-30 mb-4 mx-auto rounded-3xl " />
                     </div>
                 </Link>
             </div>
@@ -94,7 +92,7 @@ export default function DashboardLayout({ user, header, children }: DashboardLay
                     {renderNavigationItems(navigation, isMobile)}
                 </div>
 
-                <a href='https://wa.me/message/YDWRM6BLYFSRD1' className="w-[200px] ml-3 text-left mt-10 px-2 py-2 text-sm font-bold rounded-md text-white bg-green-600 hover:bg-green-700 transition-colors">
+                <a href='https://wa.me/qr/HEAEYXEJY7T6C1' className="w-[200px] ml-3 text-left mt-10 px-2 py-2 text-sm font-bold rounded-md text-white bg-green-600 hover:bg-green-700 transition-colors">
                     Contact Support
                 </a>
 
@@ -121,7 +119,7 @@ export default function DashboardLayout({ user, header, children }: DashboardLay
             {/* Main content area */}
             <div className="lg:pl-64 flex flex-col flex-1">
                 {/* Navbar */}
-                <div className="sticky top-0 z-10 flex-shrink-0 flex h-16 bg-white dark:bg-gray-800 shadow-sm lg:shadow-none">
+                <div className="sticky top-0 z-10 flex-shrink-0 flex h-16 bg-gradient-to-r from-cyan-600 via-teal-700 to-blue-800 shadow-sm lg:shadow-none">
                     <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
                         <SheetTrigger asChild>
                             <div className="flex items-center px-4 lg:hidden">
@@ -154,7 +152,7 @@ export default function DashboardLayout({ user, header, children }: DashboardLay
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                                        <Icon name="User" className="h-6 w-6 text-gray-500 dark:text-gray-400" />
+                                        <Icon name="User" className="h-6 w-6 text-white" />
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent className="w-56" align="end" forceMount>

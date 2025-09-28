@@ -23,6 +23,18 @@ class CartController extends Controller
                 'beneficiary_number' => 'required|string|max:20',
             ]);
             
+            // Check if beneficiary number already exists in cart
+            $existingCartItem = Cart::where('user_id', $user->id)
+                ->where('beneficiary_number', $request->beneficiary_number)
+                ->first();
+                
+            if ($existingCartItem) {
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => 'An item with the beneficiary number already exists in the cart'], 400);
+                }
+                return redirect()->back()->withErrors(['error' => 'An item with the beneficiary number already exists in the cart']);
+            }
+            
             // Determine product type based on user role
             if ($user->role === 'customer') {
                 $productType = 'customer_product';

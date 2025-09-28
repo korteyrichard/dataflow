@@ -17,7 +17,7 @@ export default function BecomeAnAgent() {
             <div className="w-full max-w-sm">
                 <div className="bg-white rounded-lg shadow-lg p-8">
                     <div className="flex flex-col items-center mb-8">
-                        <img src='/dataflow.jpg' alt="Logo" className="w-24 h-24 mb-6 rounded-lg" />
+                        <img src='/bulkdata.jpg' alt="Logo" className="w-40 h-20 mb-6 rounded-lg" />
                         <h1 className="text-2xl font-bold text-gray-800 text-center">
                             Become an Agent
                         </h1>

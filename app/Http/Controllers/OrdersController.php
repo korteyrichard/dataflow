@@ -12,15 +12,18 @@ use Inertia\Inertia;
 use App\Services\OrderPusherService;
 use App\Services\CodeCraftOrderPusherService;
 use App\Models\Setting;
+use App\Models\Transaction;
 
 class OrdersController extends Controller
 {
     // Display a listing of the user's orders
     public function index()
     {
+        $user = Auth::user();
+        
         $orders = Order::with(['products' => function($query) {
             $query->withPivot('quantity', 'price', 'beneficiary_number', 'product_variant_id');
-        }])->where('user_id', Auth::id())->latest()->get();
+        }])->where('user_id', $user->id)->latest()->get();
         
         // Transform orders to include variant information
         $orders = $orders->map(function($order) {
@@ -35,9 +38,33 @@ class OrdersController extends Controller
             });
             return $order;
         });
+        
+        // Calculate dashboard stats
+        $totalSales = \App\Models\Transaction::where('user_id', $user->id)
+            ->where('status', 'completed')
+            ->where('type', 'order')
+            ->sum('amount');
+            
+        $todaySales = \App\Models\Transaction::where('user_id', $user->id)
+            ->where('status', 'completed')
+            ->where('type', 'order')
+            ->whereDate('created_at', today())
+            ->sum('amount');
+            
+        $pendingOrdersCount = Order::where('user_id', $user->id)
+            ->whereIn('status', ['pending', 'PENDING'])
+            ->count();
+            
+        $processingOrdersCount = Order::where('user_id', $user->id)
+            ->whereIn('status', ['processing', 'PROCESSING'])
+            ->count();
 
         return Inertia::render('Dashboard/orders', [
-            'orders' => $orders
+            'orders' => $orders,
+            'totalSales' => $totalSales ?? 0,
+            'todaySales' => $todaySales ?? 0,
+            'pendingOrders' => $pendingOrdersCount ?? 0,
+            'processingOrders' => $processingOrdersCount ?? 0,
         ]);
     }
 

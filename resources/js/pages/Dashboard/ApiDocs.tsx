@@ -23,10 +23,18 @@ export default function ApiDocs({ auth }: Props) {
     const [error, setError] = useState('');
 
     React.useEffect(() => {
+        // Check local storage first
+        const savedToken = localStorage.getItem('api_token');
+        if (savedToken) {
+            setToken(savedToken);
+        }
+        // Always check server status
         fetchExistingToken();
     }, []);
 
     const fetchExistingToken = async () => {
+        // Since we can't retrieve plain text tokens from the server,
+        // we'll only check if user has a token but rely on local storage for the actual token
         try {
             const response = await fetch('/api/v1/get-token', {
                 method: 'GET',
@@ -41,12 +49,15 @@ export default function ApiDocs({ auth }: Props) {
             
             if (response.ok) {
                 const data = await response.json();
-                if (data.token) {
-                    setToken(data.token);
+                // If user has a token on server but not in local storage,
+                // they'll need to generate a new one
+                if (!data.has_token) {
+                    localStorage.removeItem('api_token');
+                    setToken('');
                 }
             }
         } catch (err) {
-            console.error('Failed to fetch existing token:', err);
+            console.error('Failed to check token status:', err);
         }
     };
 
@@ -71,6 +82,8 @@ export default function ApiDocs({ auth }: Props) {
 
             if (response.ok) {
                 setToken(data.token);
+                // Save plain text token to local storage
+                localStorage.setItem('api_token', data.token);
             } else {
                 setError(data.message || 'Login failed');
             }
@@ -104,6 +117,8 @@ export default function ApiDocs({ auth }: Props) {
         setEmail('');
         setPassword('');
         setError('');
+        // Clear token from local storage
+        localStorage.removeItem('api_token');
     };
 
     return (
@@ -192,10 +207,10 @@ export default function ApiDocs({ auth }: Props) {
                         </p>
                         <div className="flex items-center gap-2">
                             <code className="bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-200 px-3 py-2 rounded text-sm font-mono">
-                                https://dataflowghana.com/api/v1
+                                https://bulkdataghana.com/api/v1
                             </code>
                             <button
-                                onClick={() => navigator.clipboard.writeText('https://dataflowghana.com/api/v1')}
+                                onClick={() => navigator.clipboard.writeText('https://bulkdataghana.com/api/v1')}
                                 className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs"
                             >
                                 Copy
@@ -265,11 +280,37 @@ BIGTIME: 12`}
                                     <strong>POST</strong> /api/v1/normal-orders
                                 </p>
                                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Create new order</p>
-                                <pre className="text-xs bg-gray-100 dark:bg-gray-800 p-2 rounded overflow-x-auto">
+                                <p className="text-xs text-gray-500 dark:text-gray-500 mb-2">Request:</p>
+                                <pre className="text-xs bg-gray-100 dark:bg-gray-800 p-2 rounded overflow-x-auto mb-2">
 {`{
   "beneficiary_number": "0241234567",
   "network_id": 1,
-  "size": "1GB"
+  "size": "2GB"
+}`}
+                                </pre>
+                                <p className="text-xs text-gray-500 dark:text-gray-500 mb-2">Response:</p>
+                                <pre className="text-xs bg-gray-100 dark:bg-gray-800 p-2 rounded overflow-x-auto">
+{`{
+  "message": "Order created successfully",
+  "order": {
+    "reference_id": 17,
+    "total": "9.00",
+    "status": "pending",
+    "network": "MTN",
+    "beneficiary_number": "0241234567",
+    "created_at": "2025-09-22T01:35:07.000000Z",
+    "user": {
+      "name": "richard kortey",
+      "email": "richardkortey3@gmail.com"
+    },
+    "products": [
+      {
+        "name": "MTN",
+        "quantity": 1,
+        "price": "9.00"
+      }
+    ]
+  }
 }`}
                                 </pre>
                             </div>
@@ -315,11 +356,59 @@ BIGTIME: 12`}
                     {/* Transactions API */}
                     <div className="mb-8">
                         <h3 className="text-lg font-medium mb-4 text-gray-900 dark:text-gray-100">Transactions API</h3>
-                        <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-md">
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                                <strong>GET</strong> /api/v1/transaction-status
-                            </p>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">Get transaction status</p>
+                        <div className="space-y-4">
+                            <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-md">
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    <strong>GET</strong> /api/v1/transactions
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Get all orders with transactions for authenticated user</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-500 mb-2">Response includes orders with related transactions data</p>
+                                <pre className="text-xs bg-gray-100 dark:bg-gray-800 p-2 rounded overflow-x-auto">
+{`{
+  "success": true,
+  "data": [
+    {
+      "id": 123,
+      "user_id": 1,
+      "total": "10.00",
+      "status": "completed",
+      "beneficiary_number": "0241234567",
+      "network": "MTN",
+      "reference_id": "ORD123456",
+      "transactions": [...]
+    }
+  ]
+}`}
+                                </pre>
+                            </div>
+                            <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-md">
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    <strong>GET</strong> /api/v1/transactions/&#123;id&#125;
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Get single order by ID with transactions</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-500 mb-2">Returns 404 if order not found or doesn't belong to authenticated user</p>
+                                <pre className="text-xs bg-gray-100 dark:bg-gray-800 p-2 rounded overflow-x-auto">
+{`{
+  "success": true,
+  "data": {
+    "id": 123,
+    "user_id": 1,
+    "total": "10.00",
+    "status": "completed",
+    "beneficiary_number": "0241234567",
+    "network": "MTN",
+    "reference_id": "ORD123456",
+    "transactions": [...]
+  }
+}`}
+                                </pre>
+                            </div>
+                            <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-md">
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    <strong>GET</strong> /api/v1/transaction-status
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400">Get transaction status</p>
+                            </div>
                         </div>
                     </div>
 

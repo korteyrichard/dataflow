@@ -27,14 +27,20 @@ interface Order {
 interface OrdersPageProps {
   orders: Order[];
   auth: any;
+  totalSales: number;
+  todaySales: number;
+  pendingOrders: number;
+  processingOrders: number;
   [key: string]: any;
 }
 
 export default function OrdersPage() {
-  const { orders, auth } = usePage<OrdersPageProps>().props;
+  const { orders, auth, totalSales, todaySales, pendingOrders, processingOrders } = usePage<OrdersPageProps>().props;
   const [expandedOrder, setExpandedOrder] = useState<number | null>(null);
   const [networkFilter, setNetworkFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [orderIdSearch, setOrderIdSearch] = useState('');
+  const [beneficiarySearch, setBeneficiarySearch] = useState('');
 
   // Extract unique networks and statuses for filter dropdowns
   const networks = Array.from(new Set(orders.map(o => o.network).filter(Boolean)));
@@ -43,7 +49,10 @@ export default function OrdersPage() {
   const filteredOrders = orders.filter(order => {
     const matchesNetwork = !networkFilter || order.network === networkFilter;
     const matchesStatus = !statusFilter || order.status === statusFilter;
-    return matchesNetwork && matchesStatus;
+    const matchesOrderId = !orderIdSearch || order.id.toString().includes(orderIdSearch);
+    const orderBeneficiary = order.products[0]?.pivot?.beneficiary_number || order.beneficiary_number || '';
+    const matchesBeneficiary = !beneficiarySearch || orderBeneficiary.toLowerCase().includes(beneficiarySearch.toLowerCase());
+    return matchesNetwork && matchesStatus && matchesOrderId && matchesBeneficiary;
   });
 
   const handleExpand = (orderId: number) => {
@@ -86,15 +95,59 @@ export default function OrdersPage() {
       
       <div className="py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          {/* Stats Cards */}
+          <div className="mb-8">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+                <p className="text-gray-600 dark:text-gray-400 text-sm">Total Sales</p>
+                <p className="text-xl font-bold text-gray-900 dark:text-gray-100">GHS {totalSales}</p>
+              </div>
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+                <p className="text-gray-600 dark:text-gray-400 text-sm">Today's Sales</p>
+                <p className="text-xl font-bold text-green-600">GHS {todaySales}</p>
+              </div>
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+                <p className="text-gray-600 dark:text-gray-400 text-sm">Pending Orders</p>
+                <p className="text-xl font-bold text-orange-600">{pendingOrders}</p>
+              </div>
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+                <p className="text-gray-600 dark:text-gray-400 text-sm">Processing Orders</p>
+                <p className="text-xl font-bold text-blue-600">{processingOrders}</p>
+              </div>
+            </div>
+          </div>
           <div className="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
             
             {/* Filter Section */}
             <div className="p-4 bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Search Order ID:</label>
+                  <input
+                    type="text"
+                    placeholder="Enter order ID..."
+                    className="w-full border border-gray-300 dark:border-gray-600 rounded px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                    value={orderIdSearch}
+                    onChange={e => setOrderIdSearch(e.target.value)}
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Search Beneficiary:</label>
+                  <input
+                    type="text"
+                    placeholder="Enter beneficiary number..."
+                    className="w-full border border-gray-300 dark:border-gray-600 rounded px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                    value={beneficiarySearch}
+                    onChange={e => setBeneficiarySearch(e.target.value)}
+                  />
+                </div>
+                
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Network:</label>
                   <select
-                    className="border border-gray-300 dark:border-gray-600 rounded px-3 py-2 text-sm bg-white dark:bg-gray-800"
+                    className="w-full border border-gray-300 dark:border-gray-600 rounded px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
                     value={networkFilter}
                     onChange={e => setNetworkFilter(e.target.value)}
                   >
@@ -108,7 +161,7 @@ export default function OrdersPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status:</label>
                   <select
-                    className="border border-gray-300 dark:border-gray-600 rounded px-3 py-2 text-sm bg-white dark:bg-gray-800"
+                    className="w-full border border-gray-300 dark:border-gray-600 rounded px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
                     value={statusFilter}
                     onChange={e => setStatusFilter(e.target.value)}
                   >
@@ -130,15 +183,15 @@ export default function OrdersPage() {
               <>
                 {/* Desktop Table */}
                 <div className="overflow-x-auto hidden lg:block">
-                  <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
+                  <table className="min-w-full divide-y divide-gray-400 dark:divide-gray-600 border border-gray-400 dark:border-gray-600">
                     <thead>
                       <tr className="bg-gray-50 dark:bg-gray-800">
-                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Order ID</th>
-                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Date & Time</th>
-                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Network</th>
-                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
-                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Beneficiary</th>
-                        <th className="px-6 py-4 text-right text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Total</th>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Order ID</th>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Date & Time</th>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Network</th>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Status</th>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Beneficiary</th>
+                        <th className="px-6 py-4 text-right text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Total</th>
                         <th className="px-6 py-4 text-center text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Size</th>
                       </tr>
                     </thead>
@@ -146,10 +199,10 @@ export default function OrdersPage() {
                       {filteredOrders.map(order => (
                         <React.Fragment key={order.id}>
                           <tr className="hover:bg-blue-50 dark:hover:bg-gray-800 transition-all duration-200">
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td className="px-6 py-4 whitespace-nowrap border-r border-gray-400 dark:border-gray-600">
                               <div className="text-sm font-bold text-gray-900 dark:text-gray-100">#{order.id}</div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td className="px-6 py-4 whitespace-nowrap border-r border-gray-400 dark:border-gray-600">
                               <div className="text-sm text-gray-700 dark:text-gray-200">
                                 {new Date(order.created_at).toLocaleDateString()}
                               </div>
@@ -157,22 +210,22 @@ export default function OrdersPage() {
                                 {new Date(order.created_at).toLocaleTimeString()}
                               </div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td className="px-6 py-4 whitespace-nowrap border-r border-gray-400 dark:border-gray-600">
                               <span className={`px-3 py-1 rounded-full text-xs font-bold ${getNetworkBadgeColor(order.network)}`}>
                                 {order.network || 'N/A'}
                               </span>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td className="px-6 py-4 whitespace-nowrap border-r border-gray-400 dark:border-gray-600">
                               <span className={`px-3 py-1 rounded-full text-xs font-bold ${getStatusBadgeColor(order.status)}`}>
                                 {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
                               </span>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td className="px-6 py-4 whitespace-nowrap border-r border-gray-400 dark:border-gray-600">
                               <div className="text-sm text-gray-700 dark:text-gray-200">
                                 {order.products[0]?.pivot?.beneficiary_number || order.beneficiary_number || '-'}
                               </div>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-right">
+                            <td className="px-6 py-4 whitespace-nowrap text-right border-r border-gray-400 dark:border-gray-600">
                               <div className="text-sm font-bold text-gray-900 dark:text-gray-100">
                                 GHS {order.total.toLocaleString()}
                               </div>
@@ -237,13 +290,13 @@ export default function OrdersPage() {
 
                 {/* Mobile Table */}
                 <div className="lg:hidden overflow-x-auto">
-                  <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
+                  <table className="min-w-full divide-y divide-gray-400 dark:divide-gray-600 border border-gray-400 dark:border-gray-600">
                     <thead>
                       <tr className="bg-gray-50 dark:bg-gray-800">
-                        <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Order</th>
-                        <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Network</th>
-                        <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Status</th>
-                        <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Beneficiary</th>
+                        <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase border-r border-gray-400 dark:border-gray-600">Order</th>
+                        <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase border-r border-gray-400 dark:border-gray-600">Network</th>
+                        <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase border-r border-gray-400 dark:border-gray-600">Status</th>
+                        <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase border-r border-gray-400 dark:border-gray-600">Beneficiary</th>
                         <th className="px-3 py-3 text-right text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Total</th>
                       </tr>
                     </thead>
@@ -251,7 +304,7 @@ export default function OrdersPage() {
                       {filteredOrders.map(order => (
                         <React.Fragment key={order.id}>
                           <tr className="hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200">
-                            <td className="px-3 py-3">
+                            <td className="px-3 py-3 border-r border-gray-400 dark:border-gray-600">
                               <div className="text-sm font-bold text-gray-900 dark:text-gray-100">#{order.id}</div>
                               <div className="text-xs text-gray-500 dark:text-gray-400">
                                 {new Date(order.created_at).toLocaleDateString()}
@@ -260,17 +313,17 @@ export default function OrdersPage() {
                                 {new Date(order.created_at).toLocaleTimeString()}
                               </div>
                             </td>
-                            <td className="px-3 py-3">
+                            <td className="px-3 py-3 border-r border-gray-400 dark:border-gray-600">
                               <span className={`px-2 py-1 rounded-full text-xs font-bold ${getNetworkBadgeColor(order.network)}`}>
                                 {order.network || 'N/A'}
                               </span>
                             </td>
-                            <td className="px-3 py-3">
+                            <td className="px-3 py-3 border-r border-gray-400 dark:border-gray-600">
                               <span className={`px-2 py-1 rounded-full text-xs font-bold ${getStatusBadgeColor(order.status)}`}>
                                 {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
                               </span>
                             </td>
-                            <td className="px-3 py-3">
+                            <td className="px-3 py-3 border-r border-gray-400 dark:border-gray-600">
                               <div className="text-xs text-gray-700 dark:text-gray-200">
                                 {order.products[0]?.pivot?.beneficiary_number || order.beneficiary_number || '-'}
                               </div>

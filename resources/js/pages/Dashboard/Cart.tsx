@@ -47,7 +47,7 @@ export default function Cart() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden">
             {/* Header */}
-            <div className="bg-gradient-to-r from-indigo-500 to-blue-600 px-4 sm:px-6 lg:px-8 py-6">
+            <div className="bg-gradient-to-r from-cyan-600 to-blue-700 px-4 sm:px-6 lg:px-8 py-6">
               <h3 className="text-2xl sm:text-3xl font-bold text-white flex items-center gap-3">
                 <Icon name="ShoppingCart" className="w-7 h-7 sm:w-8 sm:h-8" />
                 Your Cart
@@ -71,122 +71,118 @@ export default function Cart() {
                   </p>
                   <Button 
                     onClick={() => router.visit('/dashboard')}
-                    className="bg-gradient-to-r from-indigo-500 to-blue-500 hover:from-indigo-600 hover:to-blue-600 text-white px-6 py-3 rounded-xl shadow-lg transition-all duration-200"
+                    className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white px-6 py-3 rounded-xl shadow-lg transition-all duration-200"
                   >
                     Browse Products
                   </Button>
                 </div>
               ) : (
-                <div className="space-y-4 sm:space-y-6">
-                  {cartItems.map((item) => (
-                    <div 
-                      key={item.id} 
-                      className="bg-gray-50 dark:bg-gray-900 rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200"
-                    >
-                      {/* Mobile Layout */}
-                      <div className="sm:hidden space-y-4">
-                        <div className="flex justify-between items-start">
-                          <div className="flex-1">
-                            <h4 className="font-semibold text-lg text-gray-800 dark:text-gray-100 mb-2">
-                              {item.product?.name}
-                            </h4>
-                            <div className="space-y-1 text-sm text-gray-600 dark:text-gray-400">
-                              <div className="flex items-center gap-2">
-                                <Icon name="Database" className="w-4 h-4" />
-                                <span>{item.quantity}</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Icon name="Wifi" className="w-4 h-4" />
-                                <span>{item.product?.network}</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Icon name="Clock" className="w-4 h-4" />
-                                <span>{item.product?.expiry}</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Icon name="User" className="w-4 h-4" />
-                                <span>{item.beneficiary_number}</span>
-                              </div>
-                            </div>
-                          </div>
-                          <Button 
-                            variant="destructive" 
-                            size="sm" 
-                            onClick={() => handleRemove(item.id)}
-                            className="ml-2"
-                          >
-                            <Icon name="Trash2" className="w-4 h-4" />
-                          </Button>
-                        </div>
-                        
-                        <div className="flex justify-between items-center pt-2 border-t border-gray-200 dark:border-gray-600">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm text-gray-600 dark:text-gray-400">Data:</span>
-                            <span className="font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 rounded-lg">
+                <div>
+                  {/* Desktop Table */}
+                  <div className="hidden lg:block overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-400 dark:divide-gray-600 border border-gray-400 dark:border-gray-600">
+                    <thead className="bg-gray-50 dark:bg-gray-800">
+                      <tr>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Product</th>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Network</th>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Size</th>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Beneficiary</th>
+                        <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Expiry</th>
+                        <th className="px-6 py-4 text-right text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Price</th>
+                        <th className="px-6 py-4 text-center text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-400 dark:divide-gray-600">
+                      {cartItems.map((item) => (
+                        <tr key={item.id} className="hover:bg-cyan-50 dark:hover:bg-gray-800 transition-all duration-200">
+                          <td className="px-6 py-4 whitespace-nowrap border-r border-gray-400 dark:border-gray-600">
+                            <div className="text-sm font-bold text-gray-900 dark:text-gray-100">{item.product?.name}</div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap border-r border-gray-400 dark:border-gray-600">
+                            <span className="px-3 py-1 rounded-full text-xs font-bold bg-cyan-200 text-cyan-700">
+                              {item.product?.network}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap border-r border-gray-400 dark:border-gray-600">
+                            <span className="px-3 py-1 rounded-lg text-sm font-semibold text-cyan-600 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-900/30">
                               {item.quantity}GB
                             </span>
-                          </div>
-                          <div className="text-right">
-                            <div className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap border-r border-gray-400 dark:border-gray-600">
+                            <div className="text-sm text-gray-700 dark:text-gray-200">{item.beneficiary_number}</div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap border-r border-gray-400 dark:border-gray-600">
+                            <div className="text-sm text-gray-700 dark:text-gray-200">{item.product?.expiry}</div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-right border-r border-gray-400 dark:border-gray-600">
+                            <div className="text-sm font-bold text-gray-900 dark:text-gray-100">
                               GHS {item.product?.price || 0}
                             </div>
-                          </div>
-                        </div>
-                      </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-center">
+                            <Button 
+                              variant="destructive" 
+                              size="sm" 
+                              onClick={() => handleRemove(item.id)}
+                            >
+                              <Icon name="Trash2" className="w-4 h-4" />
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
 
-                      {/* Desktop Layout */}
-                      <div className="hidden sm:flex items-center justify-between">
-                        <div className="flex-1">
-                          <h4 className="font-semibold text-lg text-gray-800 dark:text-gray-100 mb-2">
-                            {item.product?.name}
-                          </h4>
-                          <div className="flex flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-400">
-                            <div className="flex items-center gap-1">
-                              <Icon name="Database" className="w-4 h-4" />
-                              <span>{item.quantity}GB</span>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Icon name="Wifi" className="w-4 h-4" />
-                              <span>{item.product?.network}</span>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Icon name="Clock" className="w-4 h-4" />
-                              <span>{item.product?.expiry}</span>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Icon name="User" className="w-4 h-4" />
-                              <span>{item.beneficiary_number}</span>
-                            </div>
-                          </div>
-                        </div>
-                        
-                        <div className="flex items-center gap-6">
-                          <div className="text-center">
-                            <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">Data Size</div>
-                            <div className="font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-3 py-1 rounded-lg">
+                {/* Mobile Table */}
+                <div className="lg:hidden overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-400 dark:divide-gray-600 border border-gray-400 dark:border-gray-600">
+                    <thead className="bg-gray-50 dark:bg-gray-800">
+                      <tr>
+                        <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase border-r border-gray-400 dark:border-gray-600">Product</th>
+                        <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase border-r border-gray-400 dark:border-gray-600">Network</th>
+                        <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase border-r border-gray-400 dark:border-gray-600">Size</th>
+                        <th className="px-3 py-3 text-right text-xs font-bold text-gray-500 dark:text-gray-400 uppercase border-r border-gray-400 dark:border-gray-600">Price</th>
+                        <th className="px-3 py-3 text-center text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-400 dark:divide-gray-600">
+                      {cartItems.map((item) => (
+                        <tr key={item.id} className="hover:bg-cyan-50 dark:hover:bg-gray-800 transition-all duration-200">
+                          <td className="px-3 py-3 border-r border-gray-400 dark:border-gray-600">
+                            <div className="text-sm font-bold text-gray-900 dark:text-gray-100">{item.product?.name}</div>
+                            <div className="text-xs text-gray-500 dark:text-gray-400">{item.beneficiary_number}</div>
+                            <div className="text-xs text-gray-500 dark:text-gray-400">{item.product?.expiry}</div>
+                          </td>
+                          <td className="px-3 py-3 border-r border-gray-400 dark:border-gray-600">
+                            <span className="px-2 py-1 rounded-full text-xs font-bold bg-cyan-200 text-cyan-700">
+                              {item.product?.network}
+                            </span>
+                          </td>
+                          <td className="px-3 py-3 border-r border-gray-400 dark:border-gray-600">
+                            <span className="px-2 py-1 rounded-lg text-xs font-semibold text-cyan-600 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-900/30">
                               {item.quantity}GB
-                            </div>
-                          </div>
-                          
-                          <div className="text-right">
-                            <div className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                            </span>
+                          </td>
+                          <td className="px-3 py-3 text-right border-r border-gray-400 dark:border-gray-600">
+                            <div className="text-sm font-bold text-gray-900 dark:text-gray-100">
                               GHS {item.product?.price || 0}
                             </div>
-                          </div>
-                          
-                          <Button 
-                            variant="destructive" 
-                            size="sm" 
-                            onClick={() => handleRemove(item.id)}
-                            className="ml-2"
-                          >
-                            <Icon name="Trash2" className="w-4 h-4 mr-1" />
-                            Remove
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                          </td>
+                          <td className="px-3 py-3 text-center">
+                            <Button 
+                              variant="destructive" 
+                              size="sm" 
+                              onClick={() => handleRemove(item.id)}
+                            >
+                              <Icon name="Trash2" className="w-4 h-4" />
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  </div>
                   
                   {/* Total and Checkout Section */}
                   <div className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 rounded-xl p-4 sm:p-6 mt-6 border border-gray-200 dark:border-gray-700">
@@ -204,7 +200,7 @@ export default function Cart() {
                         <Button 
                           variant="outline" 
                           onClick={() => router.visit('/dashboard')}
-                          className="w-full sm:w-auto px-6 py-3 rounded-xl border-2 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-200"
+                          className="w-full sm:w-auto px-6 py-3 rounded-xl border-2 hover:bg-cyan-50 dark:hover:bg-gray-800 transition-colors duration-200"
                         >
                           <Icon name="Plus" className="w-4 h-4 mr-2" />
                           Add More Items
@@ -212,7 +208,7 @@ export default function Cart() {
                         
                         <Button 
                           onClick={() => router.visit('/checkout')}
-                          className="w-full sm:w-auto bg-gradient-to-r from-indigo-500 to-blue-500 hover:from-indigo-600 hover:to-blue-600 text-white font-semibold px-8 py-3 rounded-xl shadow-lg transition-all duration-200 transform hover:scale-105"
+                          className="w-full sm:w-auto bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-semibold px-8 py-3 rounded-xl shadow-lg transition-all duration-200 transform hover:scale-105"
                         >
                           <Icon name="CreditCard" className="w-4 h-4 mr-2" />
                           Proceed to Checkout

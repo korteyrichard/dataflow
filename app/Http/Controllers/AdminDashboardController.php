@@ -403,6 +403,15 @@ class AdminDashboardController extends Controller
         $amount = $request->amount;
         $user->increment('wallet_balance', $amount);
 
+        // Create transaction record
+        Transaction::create([
+            'user_id' => $user->id,
+            'amount' => $amount,
+            'status' => 'completed',
+            'type' => 'wallet_credit',
+            'description' => "Admin wallet credit - GHS " . number_format($amount, 2),
+        ]);
+
         // Send SMS notification
         $message = "Your wallet has been credited with GHS " . number_format($amount, 2) . ". New balance: GHS " . number_format($user->wallet_balance, 2);
         $smsService->sendSms($user->phone, $message);
@@ -425,6 +434,15 @@ class AdminDashboardController extends Controller
 
         $amount = $request->amount;
         $user->decrement('wallet_balance', $amount);
+
+        // Create transaction record
+        Transaction::create([
+            'user_id' => $user->id,
+            'amount' => $amount,
+            'status' => 'completed',
+            'type' => 'wallet_debit',
+            'description' => "Admin wallet debit - GHS " . number_format($amount, 2),
+        ]);
 
         // Send SMS notification
         $message = "Your wallet has been debited with GHS " . number_format($amount, 2) . ". New balance: GHS " . number_format($user->wallet_balance, 2);

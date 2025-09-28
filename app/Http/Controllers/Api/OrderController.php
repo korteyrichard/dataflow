@@ -37,10 +37,28 @@ class OrderController extends Controller
 
         $user = auth()->user();
         
-        // Determine product type based on user role
-        $productType = $user->role === 'customer' ? 'customer_product' : 'agent_product';
+        // Map network IDs to network names
+        $networkMap = [
+            5 => 'MTN',      // Agent MTN
+            6 => 'TELECEL',  // Agent Telecel
+            7 => 'ISHARE',   // Agent Ishare
+            8 => 'BIGTIME',  // Agent Bigtime
+            9 => 'MTN',      // Dealer MTN
+            10 => 'TELECEL', // Dealer Telecel
+            11 => 'ISHARE',  // Dealer Ishare
+            12 => 'BIGTIME', // Dealer Bigtime
+        ];
         
-        $product = Product::where('id', $request->network_id)
+        if (!isset($networkMap[$request->network_id])) {
+            return response()->json(['error' => 'Invalid network ID'], 400);
+        }
+        
+        $networkName = $networkMap[$request->network_id];
+        
+        // Determine product type based on network_id range
+        $productType = in_array($request->network_id, [5, 6, 7, 8]) ? 'agent_product' : 'dealer_product';
+        
+        $product = Product::where('network', $networkName)
             ->where('product_type', $productType)
             ->first();
             

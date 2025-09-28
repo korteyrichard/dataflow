@@ -78,33 +78,51 @@ export default function CheckoutPage() {
       }
     >
       <Head title="Checkout" />
-      <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-blue-100 to-blue-200 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-10 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-blue-100 to-blue-200 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 py-10 flex items-center justify-center">
         <div className="w-full max-w-2xl bg-white dark:bg-gray-800 rounded-3xl shadow-2xl p-8">
           <h3 className="text-3xl font-extrabold text-gray-800 dark:text-white mb-8 text-center flex items-center justify-center gap-2">
-            <span className="inline-block bg-gradient-to-r from-indigo-500 to-blue-500 text-white px-4 py-2 rounded-xl shadow">
+            <span className="inline-block bg-gradient-to-r from-cyan-500 to-blue-600 text-white px-4 py-2 rounded-xl shadow">
               Checkout
             </span>
           </h3>
 
           <div className="mb-8">
             <h4 className="text-xl font-semibold text-gray-700 dark:text-gray-200 mb-4">Order Summary</h4>
-            <ul className="divide-y divide-gray-200 dark:divide-gray-700">
-              {cartItems.map(item => (
-                <li key={item.id} className="py-4 flex items-center justify-between">
-                  <div>
-                    <span className="font-medium text-gray-900 dark:text-gray-100">{item.product?.name || 'Unknown Product'}</span>
-                    <span className="ml-2 text-gray-500 dark:text-gray-400">({item.quantity})</span>
-                  </div>
-                  <div className="font-semibold text-indigo-600 dark:text-indigo-400">
-                    GHS {Number(item.product?.price || 0).toFixed(2)}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-400 dark:divide-gray-600 border border-gray-400 dark:border-gray-600">
+                <thead className="bg-gray-50 dark:bg-gray-800">
+                  <tr>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Product</th>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Size</th>
+                    <th className="px-6 py-4 text-right text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Price</th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-400 dark:divide-gray-600">
+                  {cartItems.map(item => (
+                    <tr key={item.id} className="hover:bg-cyan-50 dark:hover:bg-gray-800 transition-all duration-200">
+                      <td className="px-6 py-4 whitespace-nowrap border-r border-gray-400 dark:border-gray-600">
+                        <div className="text-sm font-bold text-gray-900 dark:text-gray-100">{item.product?.name || 'Unknown Product'}</div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap border-r border-gray-400 dark:border-gray-600">
+                        <span className="px-3 py-1 rounded-lg text-sm font-semibold text-cyan-600 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-900/30">
+                          {item.quantity}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-right">
+                        <div className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                          GHS {Number(item.product?.price || 0).toFixed(2)}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
             <div className="flex justify-between items-center mt-6 border-t pt-4">
               <span className="text-lg font-bold text-gray-700 dark:text-gray-200">Total</span>
-              <span className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
+              <span className="text-2xl font-extrabold text-cyan-600 dark:text-cyan-400">
                 GHS {total.toFixed(2)}
               </span>
             </div>
@@ -122,7 +140,7 @@ export default function CheckoutPage() {
           )}
 
           <button
-            className="w-full bg-gradient-to-r from-indigo-500 to-blue-500 hover:from-indigo-600 hover:to-blue-600 text-white font-bold py-4 rounded-2xl shadow-lg text-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold py-4 rounded-2xl shadow-lg text-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleCheckout}
             disabled={loading || cartItems.length === 0}
           >

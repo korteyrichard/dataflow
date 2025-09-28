@@ -15,13 +15,32 @@ class TransactionsController extends Controller
     {
         $user = Auth::user();
 
-    $transactions = Transaction::where('user_id', $user->id)
-        ->latest()
-        ->get();
+        $transactions = Transaction::where('user_id', $user->id)
+            ->when($request->type, function ($query, $type) {
+                return $query->where('type', $type);
+            })
+            ->latest()
+            ->get();
+            
+        // Calculate daily stats
+        $todayTopUps = Transaction::where('user_id', $user->id)
+            ->whereIn('type', ['topup', 'wallet_credit'])
+            ->where('status', 'completed')
+            ->whereDate('created_at', today())
+            ->sum('amount');
+            
+        $todaySales = Transaction::where('user_id', $user->id)
+            ->where('type', 'order')
+            ->where('status', 'completed')
+            ->whereDate('created_at', today())
+            ->sum('amount');
 
-    return inertia('Dashboard/transactions', [
-        'transactions' => $transactions
-    ]);
-}
+        return inertia('Dashboard/transactions', [
+            'transactions' => $transactions,
+            'todayTopUps' => $todayTopUps ?? 0,
+            'todaySales' => $todaySales ?? 0,
+            'filterType' => $request->type ?? '',
+        ]);
+    }
 
 }

@@ -79,12 +79,12 @@ export default function AdminVariations({
       <Head title="Variation Attributes" />
 
       <div className="py-6 px-2 sm:py-10 sm:px-4 lg:px-8">
-        <div className="bg-white dark:bg-gray-900 shadow rounded-xl p-4 sm:p-6">
+        <div className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-gray-800 dark:to-gray-700 shadow-lg rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-gray-600">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-3">
-            <h3 className="text-lg sm:text-xl font-semibold text-gray-800 dark:text-white">Manage Variation Attributes</h3>
+            <h3 className="text-lg sm:text-xl font-semibold text-slate-800 dark:text-white">Manage Variation Attributes</h3>
             <button
               onClick={() => setShowAddModal(true)}
-              className="w-full sm:w-auto px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+              className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-xl hover:from-indigo-600 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 shadow-lg hover:shadow-xl transition-all duration-300"
             >
               Add Attribute
             </button>

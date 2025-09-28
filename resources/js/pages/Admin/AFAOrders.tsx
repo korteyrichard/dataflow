@@ -74,9 +74,9 @@ export default function AFAOrders() {
             </p>
           </div>
 
-          <div className="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
+          <div className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-gray-800 dark:to-gray-700 shadow-lg rounded-2xl overflow-hidden border border-slate-200 dark:border-gray-600">
             {afaOrders.length === 0 ? (
-              <div className="p-6 text-center text-gray-500 dark:text-gray-400">
+              <div className="p-6 text-center text-slate-600 dark:text-gray-400">
                 No AFA orders found.
               </div>
             ) : (

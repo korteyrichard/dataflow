@@ -12,7 +12,7 @@ class WalletController extends Controller
     {
         return Inertia::render('Dashboard/Wallet', [
             'transactions' => Transaction::where('user_id', auth()->id())
-                ->where('type', 'topup') // ✅ Only Wallet Top Ups
+                ->whereIn('type', ['topup', 'wallet_credit', 'wallet_debit']) // Include wallet credit/debit
                 ->latest()
                 ->paginate(10),
         ]);

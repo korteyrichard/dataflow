@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 
 class OrderStatusSyncService
 {
-    private $codeCraftAgentEmail = '';
+    private $codeCraftAgentEmail = 'obengcollins3034@gmail.com';
     private $mtnApiKey = '';
 
     public function syncOrderStatuses()

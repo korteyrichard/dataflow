@@ -86,54 +86,54 @@ const UsersPage = ({ auth, users, filterEmail, filterPhone, filterRole, userStat
     >
       {/* User Statistics */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/20">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">Total Users</h3>
-            <div className="p-2 bg-blue-50 dark:bg-blue-900 rounded-lg">
-              <Users className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <h3 className="text-xs font-semibold text-white/90 uppercase tracking-wide">Total Users</h3>
+            <div className="p-2 bg-white/20 rounded-lg">
+              <Users className="w-4 h-4 text-white" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{userStats.total}</p>
+          <p className="text-2xl font-bold text-white">{userStats.total}</p>
         </div>
         
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 p-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/20">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">Customers</h3>
-            <div className="p-2 bg-green-50 dark:bg-green-900 rounded-lg">
-              <Users className="w-4 h-4 text-green-600 dark:text-green-400" />
+            <h3 className="text-xs font-semibold text-white/90 uppercase tracking-wide">Customers</h3>
+            <div className="p-2 bg-white/20 rounded-lg">
+              <Users className="w-4 h-4 text-white" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{userStats.customers}</p>
+          <p className="text-2xl font-bold text-white">{userStats.customers}</p>
         </div>
         
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div className="bg-gradient-to-br from-orange-500 to-orange-600 p-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/20">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">Agents</h3>
-            <div className="p-2 bg-orange-50 dark:bg-orange-900 rounded-lg">
-              <UserCheck className="w-4 h-4 text-orange-600 dark:text-orange-400" />
+            <h3 className="text-xs font-semibold text-white/90 uppercase tracking-wide">Agents</h3>
+            <div className="p-2 bg-white/20 rounded-lg">
+              <UserCheck className="w-4 h-4 text-white" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{userStats.agents}</p>
+          <p className="text-2xl font-bold text-white">{userStats.agents}</p>
         </div>
         
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div className="bg-gradient-to-br from-red-500 to-red-600 p-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/20">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">Admins</h3>
-            <div className="p-2 bg-red-50 dark:bg-red-900 rounded-lg">
-              <Shield className="w-4 h-4 text-red-600 dark:text-red-400" />
+            <h3 className="text-xs font-semibold text-white/90 uppercase tracking-wide">Admins</h3>
+            <div className="p-2 bg-white/20 rounded-lg">
+              <Shield className="w-4 h-4 text-white" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{userStats.admins}</p>
+          <p className="text-2xl font-bold text-white">{userStats.admins}</p>
         </div>
         
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/20">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">Total Wallet Balance</h3>
-            <div className="p-2 bg-purple-50 dark:bg-purple-900 rounded-lg">
-              <span className="text-purple-600 dark:text-purple-400 font-bold text-sm">₵</span>
+            <h3 className="text-xs font-semibold text-white/90 uppercase tracking-wide">Total Wallet Balance</h3>
+            <div className="p-2 bg-white/20 rounded-lg">
+              <span className="text-white font-bold text-sm">₵</span>
             </div>
           </div>
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">₵{userStats.totalWalletBalance || '0.00'}</p>
+          <p className="text-2xl font-bold text-white">₵{userStats.totalWalletBalance || '0.00'}</p>
         </div>
       </div>
 

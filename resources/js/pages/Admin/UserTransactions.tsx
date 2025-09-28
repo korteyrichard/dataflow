@@ -60,63 +60,63 @@ const UserTransactionsPage = ({ auth, user, transactions }: UserTransactionsPage
       }
     >
       {/* User Info Card */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+      <div className="bg-gradient-to-r from-slate-50 to-slate-100 dark:from-gray-800 dark:to-gray-700 rounded-2xl shadow-lg p-6 mb-6 border border-slate-200 dark:border-gray-600">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
           <div>
-            <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400">User Name</h3>
-            <p className="text-xs font-semibold text-gray-900 dark:text-gray-100">{user.name}</p>
+            <h3 className="text-xs font-medium text-slate-600 dark:text-gray-400">User Name</h3>
+            <p className="text-xs font-semibold text-slate-800 dark:text-white">{user.name}</p>
           </div>
           <div>
-            <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400">Email</h3>
-            <p className="text-xs font-semibold text-gray-900 dark:text-gray-100">{user.email}</p>
+            <h3 className="text-xs font-medium text-slate-600 dark:text-gray-400">Email</h3>
+            <p className="text-xs font-semibold text-slate-800 dark:text-white">{user.email}</p>
           </div>
           <div>
-            <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400">Phone</h3>
-            <p className="text-xs font-semibold text-gray-900 dark:text-gray-100">{user.phone}</p>
+            <h3 className="text-xs font-medium text-slate-600 dark:text-gray-400">Phone</h3>
+            <p className="text-xs font-semibold text-slate-800 dark:text-white">{user.phone}</p>
           </div>
           <div>
-            <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400">Role</h3>
-            <p className="text-xs font-semibold text-gray-900 dark:text-gray-100 capitalize">{user.role}</p>
+            <h3 className="text-xs font-medium text-slate-600 dark:text-gray-400">Role</h3>
+            <p className="text-xs font-semibold text-slate-800 dark:text-white capitalize">{user.role}</p>
           </div>
           <div>
-            <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400">Wallet Balance</h3>
-            <p className="text-xs font-semibold text-gray-900 dark:text-gray-100">₵{user.wallet_balance || '0.00'}</p>
+            <h3 className="text-xs font-medium text-slate-600 dark:text-gray-400">Wallet Balance</h3>
+            <p className="text-xs font-semibold text-slate-800 dark:text-white">₵{user.wallet_balance || '0.00'}</p>
           </div>
         </div>
       </div>
 
       {/* Transaction Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+        <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/20">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Total Transactions</h3>
-            <div className="p-2 bg-blue-50 rounded-lg">
-              <FileText className="w-4 h-4 text-blue-600" />
+            <h3 className="text-xs font-semibold text-white/90 uppercase tracking-wide">Total Transactions</h3>
+            <div className="p-2 bg-white/20 rounded-lg">
+              <FileText className="w-4 h-4 text-white" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-gray-900">{transactions.length}</p>
+          <p className="text-2xl font-bold text-white">{transactions.length}</p>
         </div>
         
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+        <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 p-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/20">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Total Amount</h3>
-            <div className="p-2 bg-green-50 rounded-lg">
-              <DollarSign className="w-4 h-4 text-green-600" />
+            <h3 className="text-xs font-semibold text-white/90 uppercase tracking-wide">Total Amount</h3>
+            <div className="p-2 bg-white/20 rounded-lg">
+              <DollarSign className="w-4 h-4 text-white" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-gray-900">
+          <p className="text-2xl font-bold text-white">
             ₵{transactions.reduce((sum, t) => sum + parseFloat(t.amount), 0).toFixed(2)}
           </p>
         </div>
         
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+        <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-white/20">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Completed Amount</h3>
-            <div className="p-2 bg-purple-50 rounded-lg">
-              <Calendar className="w-4 h-4 text-purple-600" />
+            <h3 className="text-xs font-semibold text-white/90 uppercase tracking-wide">Completed Amount</h3>
+            <div className="p-2 bg-white/20 rounded-lg">
+              <Calendar className="w-4 h-4 text-white" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-gray-900">
+          <p className="text-2xl font-bold text-white">
             ₵{transactions.filter(t => t.status === 'completed').reduce((sum, t) => sum + parseFloat(t.amount), 0).toFixed(2)}
           </p>
         </div>
@@ -139,6 +139,7 @@ const UserTransactionsPage = ({ auth, user, transactions }: UserTransactionsPage
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Paystack Ref</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                   </tr>
@@ -157,6 +158,13 @@ const UserTransactionsPage = ({ auth, user, transactions }: UserTransactionsPage
                       </td>
                       <td className="px-6 py-4 text-sm text-gray-900 max-w-xs truncate">
                         {transaction.description}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        {transaction.reference ? (
+                          <span className="font-mono text-xs bg-gray-100 px-2 py-1 rounded">{transaction.reference}</span>
+                        ) : (
+                          <span className="text-gray-400">-</span>
+                        )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                         ₵{parseFloat(transaction.amount).toFixed(2)}
@@ -189,6 +197,11 @@ const UserTransactionsPage = ({ auth, user, transactions }: UserTransactionsPage
                     </p>
                   </div>
                   <p className="text-sm text-gray-900">{transaction.description}</p>
+                  {transaction.reference && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      <span className="font-semibold">Paystack Ref:</span> <span className="font-mono">{transaction.reference}</span>
+                    </p>
+                  )}
                 </div>
               ))}
             </div>

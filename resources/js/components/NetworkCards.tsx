@@ -42,29 +42,29 @@ const NetworkCards: React.FC<NetworkCardsProps> = ({ onAddToCart, products = [] 
       id: 'MTN', 
       name: 'MTN', 
       icon: '/mtnlogo.jpeg', 
-      color: 'text-yellow-600',
-      bgColor: 'bg-gradient-to-br from-yellow-400 to-yellow-600'
+      color: 'text-yellow-800',
+      bgColor: 'bg-gradient-to-br from-yellow-600 to-yellow-800'
     },
     { 
       id: 'TELECEL', 
       name: 'Telecel', 
       icon: '/telecellogo.png', 
-      color: 'text-red-600',
-      bgColor: 'bg-gradient-to-br from-red-400 to-red-600'
+      color: 'text-red-800',
+      bgColor: 'bg-gradient-to-br from-red-600 to-red-800'
     },
     { 
       id: 'ISHARE', 
       name: 'AT - iShare', 
       icon: '/atlogo.png', 
-      color: 'text-blue-600',
-      bgColor: 'bg-gradient-to-br from-blue-400 to-blue-600'
+      color: 'text-blue-800',
+      bgColor: 'bg-gradient-to-br from-blue-600 to-blue-800'
     },
     { 
       id: 'BIGTIME', 
       name: 'AT - BigTime', 
       icon: '/atlogo.png', 
-      color: 'text-purple-600',
-      bgColor: 'bg-gradient-to-br from-purple-400 to-purple-600'
+      color: 'text-blue-800',
+      bgColor: 'bg-gradient-to-br from-blue-600 to-blue-800'
     }
   ];
 
@@ -176,7 +176,11 @@ const NetworkCards: React.FC<NetworkCardsProps> = ({ onAddToCart, products = [] 
         setBundleSize('');
       },
       onError: (errors) => {
-        console.error('Error adding to cart:', errors);
+        if (errors.error) {
+          alert(errors.error);
+        } else {
+          alert('An error occurred while adding to cart');
+        }
       }
     });
   };

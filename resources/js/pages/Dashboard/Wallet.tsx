@@ -69,8 +69,8 @@ export default function Wallet({ auth, transactions }: WalletPageProps) {
       <Head title="Wallet" />
 
      {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-full max-w-xs relative border border-gray-200 dark:border-gray-700">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm">
+          <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-lg shadow-lg p-6 w-full max-w-xs relative border border-gray-200/50 dark:border-gray-700/50">
             <button
               className="absolute top-2 right-2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 text-2xl"
               onClick={() => setShowAddModal(false)}
@@ -158,7 +158,7 @@ export default function Wallet({ auth, transactions }: WalletPageProps) {
         {/* Transactions Table */}
         <div className="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
           <h3 className="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-100">
-            Wallet Top-up History
+            Wallet Transaction History
           </h3>
 
           <div className="w-full overflow-x-auto">
@@ -166,6 +166,7 @@ export default function Wallet({ auth, transactions }: WalletPageProps) {
               <thead className="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-200">
                 <tr>
                   <th className="p-3 border whitespace-nowrap">ID</th>
+                  <th className="p-3 border whitespace-nowrap">Type</th>
                   <th className="p-3 border whitespace-nowrap">Amount</th>
                   <th className="p-3 border whitespace-nowrap">Status</th>
                   <th className="p-3 border whitespace-nowrap">Date</th>
@@ -178,20 +179,55 @@ export default function Wallet({ auth, transactions }: WalletPageProps) {
                       colSpan={5}
                       className="p-4 text-center text-gray-500 dark:text-gray-400"
                     >
-                      No wallet top-up transactions found.
+                      No wallet transactions found.
                     </td>
                   </tr>
                 ) : (
-                  transactions.data.map((tx) => (
-                    <tr key={tx.id} className="border-t dark:border-gray-700">
-                      <td className="p-3 border">{tx.id}</td>
-                      <td className="p-3 border">GHS {Number(tx.amount).toFixed(2)}</td>
-                      <td className="p-3 border">{tx.status}</td>
-                      <td className="p-3 border">
-                        {new Date(tx.created_at).toLocaleString()}
-                      </td>
-                    </tr>
-                  ))
+                  transactions.data.map((tx) => {
+                    const getTypeDisplay = (type: string) => {
+                      const typeLabels: Record<string, string> = {
+                        topup: 'Top Up',
+                        wallet_credit: 'Credit',
+                        wallet_debit: 'Debit',
+                        refund: 'Refund',
+                      };
+                      const typeColors: Record<string, string> = {
+                        topup: 'bg-green-100 text-green-800',
+                        wallet_credit: 'bg-emerald-100 text-emerald-800',
+                        wallet_debit: 'bg-red-100 text-red-800',
+                        refund: 'bg-yellow-100 text-yellow-800',
+                      };
+                      return {
+                        label: typeLabels[type] || type,
+                        color: typeColors[type] || 'bg-gray-100 text-gray-800'
+                      };
+                    };
+                    const typeDisplay = getTypeDisplay(tx.type);
+                    
+                    return (
+                      <tr key={tx.id} className="border-t dark:border-gray-700">
+                        <td className="p-3 border">{tx.id}</td>
+                        <td className="p-3 border">
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${typeDisplay.color}`}>
+                            {typeDisplay.label}
+                          </span>
+                        </td>
+                        <td className="p-3 border">GHS {Number(tx.amount).toFixed(2)}</td>
+                        <td className="p-3 border">
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            tx.status === 'completed' ? 'bg-green-100 text-green-800' : 
+                            tx.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 
+                            'bg-red-100 text-red-800'
+                          }`}>
+                            {tx.status}
+                          </span>
+                        </td>
+                        <td className="p-3 border">
+                          {new Date(tx.created_at).toLocaleString()}
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>

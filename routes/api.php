@@ -33,15 +33,13 @@ Route::prefix('v1')->group(function () {
     });
 
     // Get existing token (requires web auth)
+    // Note: We can't return plain text tokens from database as they're hashed
+    // The frontend will rely on local storage for token persistence
     Route::middleware('auth:web')->get('/get-token', function (Request $request) {
         $user = $request->user();
-        $token = $user->tokens()->where('name', 'api-token')->first();
+        $hasToken = $user->tokens()->where('name', 'api-token')->exists();
         
-        if ($token) {
-            return response()->json(['token' => $token->token]);
-        }
-        
-        return response()->json(['token' => null]);
+        return response()->json(['has_token' => $hasToken]);
     });
 
     // 🔒 All routes inside here require Sanctum token
@@ -58,6 +56,8 @@ Route::prefix('v1')->group(function () {
 
 
         // TRANSACTIONS
+        Route::get('/transactions', [TransactionController::class, 'index']);
+        Route::get('/transactions/{id}', [TransactionController::class, 'show']);
         Route::get('/transaction-status', [TransactionController::class, 'index']);
 
         // Logout route - revoke current token

@@ -13,24 +13,44 @@ interface Transaction {
 
 interface TransactionsPageProps extends PageProps {
   transactions?: Transaction[];
+  todayTopUps: number;
+  todaySales: number;
+  filterType: string;
 }
 
 const typeLabels: Record<string, string> = {
   topup: 'Wallet Top Up',
   order: 'Order Purchase',
+  wallet_credit: 'Wallet Credit',
+  wallet_debit: 'Wallet Debit',
+  refund: 'Refund',
 };
 
 const typeColors: Record<string, string> = {
   topup: 'bg-green-100 text-green-800',
   order: 'bg-blue-100 text-blue-800',
+  wallet_credit: 'bg-emerald-100 text-emerald-800',
+  wallet_debit: 'bg-red-100 text-red-800',
+  refund: 'bg-yellow-100 text-yellow-800',
 };
 
 export default function Transactions({ auth }: TransactionsPageProps) {
-  const { transactions = [] } = usePage<TransactionsPageProps>().props;
-  const [filter, setFilter] = useState<string>('all');
+  const { transactions = [], todayTopUps, todaySales, filterType } = usePage<TransactionsPageProps>().props;
+  const [filter, setFilter] = useState<string>(filterType || 'all');
 
   const filteredTransactions =
     filter === 'all' ? transactions : transactions.filter((t) => t.type === filter);
+
+  const handleFilterChange = (newFilter: string) => {
+    setFilter(newFilter);
+    const url = new URL(window.location.href);
+    if (newFilter === 'all') {
+      url.searchParams.delete('type');
+    } else {
+      url.searchParams.set('type', newFilter);
+    }
+    window.history.pushState({}, '', url.toString());
+  };
 
   return (
     <DashboardLayout
@@ -43,8 +63,23 @@ export default function Transactions({ auth }: TransactionsPageProps) {
     >
       <Head title="Transactions" />
 
-      <div className="py-12 bg-gradient-to-br from-blue-50 to-white dark:from-gray-900 dark:to-gray-800 min-h-screen">
-        <div className="max-w-4xl mx-auto sm:px-6 lg:px-8">
+      <div className="py-12 bg-gradient-to-br from-cyan-50 to-white dark:from-gray-900 dark:to-gray-800 min-h-screen">
+        <div className="max-w-6xl mx-auto sm:px-6 lg:px-8">
+          
+          {/* Stats Cards */}
+          <div className="mb-8">
+            <div className="grid grid-cols-2 gap-4 md:gap-6">
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <p className="text-gray-600 dark:text-gray-400 text-sm">Today's Top Ups</p>
+                <p className="text-2xl font-bold text-green-600">GHS {todayTopUps}</p>
+              </div>
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+                <p className="text-gray-600 dark:text-gray-400 text-sm">Today's Sales</p>
+                <p className="text-2xl font-bold text-cyan-600">GHS {todaySales}</p>
+              </div>
+            </div>
+          </div>
+          
           <div className="bg-white dark:bg-gray-900 shadow-xl rounded-2xl p-6 sm:p-8 border border-gray-100 dark:border-gray-800">
 
             {/* Filter Buttons */}
@@ -54,6 +89,9 @@ export default function Transactions({ auth }: TransactionsPageProps) {
                   { value: 'all', label: 'All', color: 'blue' },
                   { value: 'topup', label: 'Wallet Top Ups', color: 'green' },
                   { value: 'order', label: 'Order Purchases', color: 'blue' },
+                  { value: 'wallet_credit', label: 'Wallet Credit', color: 'emerald' },
+                  { value: 'wallet_debit', label: 'Wallet Debit', color: 'red' },
+                  { value: 'refund', label: 'Refunds', color: 'yellow' },
                 ].map(({ value, label, color }) => (
                   <button
                     key={value}
@@ -62,7 +100,7 @@ export default function Transactions({ auth }: TransactionsPageProps) {
                         ? `bg-${color}-600 text-white border-${color}-600`
                         : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:bg-opacity-75'
                     }`}
-                    onClick={() => setFilter(value)}
+                    onClick={() => handleFilterChange(value)}
                   >
                     {label}
                   </button>
@@ -72,16 +110,16 @@ export default function Transactions({ auth }: TransactionsPageProps) {
 
             {/* Desktop Table */}
             <div className="overflow-x-auto hidden sm:block">
-              <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
-                <thead>
+              <table className="min-w-full divide-y divide-gray-400 dark:divide-gray-600 border border-gray-400 dark:border-gray-600">
+                <thead className="bg-gray-50 dark:bg-gray-800">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Date</th>
-                    <th className="px-6 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Type</th>
-                    <th className="px-6 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Description</th>
-                    <th className="px-6 py-3 text-right text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Amount</th>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Date</th>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Type</th>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider border-r border-gray-400 dark:border-gray-600">Description</th>
+                    <th className="px-6 py-4 text-right text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Amount</th>
                   </tr>
                 </thead>
-                <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-100 dark:divide-gray-800">
+                <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-400 dark:divide-gray-600">
                   {filteredTransactions.length === 0 ? (
                     <tr>
                       <td colSpan={4} className="text-center py-8 text-gray-400 dark:text-gray-500 text-lg">
@@ -90,20 +128,20 @@ export default function Transactions({ auth }: TransactionsPageProps) {
                     </tr>
                   ) : (
                     filteredTransactions.map((t) => (
-                      <tr key={t.id} className="hover:bg-blue-50 dark:hover:bg-gray-800 transition-all ">
-                        <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-200 font-medium text-xs">
+                      <tr key={t.id} className="hover:bg-cyan-50 dark:hover:bg-gray-800 transition-all">
+                        <td className="px-6 py-4 whitespace-nowrap text-gray-700 dark:text-gray-200 font-medium text-sm border-r border-gray-400 dark:border-gray-600">
                           {new Date(t.created_at).toLocaleString()}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <span className={`px-3 py-1 rounded-full text-xs font-bold ${typeColors[t.type] || 'bg-gray-100 text-gray-800'}`}>
+                        <td className="px-6 py-4 whitespace-nowrap border-r border-gray-400 dark:border-gray-600">
+                          <span className={`px-3 py-1 rounded-full text-xs font-bold ${typeColors[t.type] || 'bg-gray-200 text-gray-700'}`}>
                             {typeLabels[t.type] || t.type}
                           </span>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-gray-600 dark:text-gray-300">
+                        <td className="px-6 py-4 whitespace-nowrap text-gray-600 dark:text-gray-300 border-r border-gray-400 dark:border-gray-600">
                           {t.description}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right text-xs font-bold text-gray-900 dark:text-gray-100">
-                          GHC {t.amount.toLocaleString()}
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-bold text-gray-900 dark:text-gray-100">
+                          GHS {t.amount.toLocaleString()}
                         </td>
                       </tr>
                     ))
@@ -112,28 +150,49 @@ export default function Transactions({ auth }: TransactionsPageProps) {
               </table>
             </div>
 
-            {/* Mobile Version */}
-            <div className="sm:hidden space-y-4">
-              {filteredTransactions.length === 0 ? (
-                <p className="text-center py-8 text-gray-400 dark:text-gray-500 text-lg">No transactions found.</p>
-              ) : (
-                filteredTransactions.map((t) => (
-                  <div key={t.id} className="p-4 rounded-xl shadow border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">
-                        {new Date(t.created_at).toLocaleDateString()}
-                      </span>
-                      <span className={`text-xs font-bold px-2 py-1 rounded-full ${typeColors[t.type] || 'bg-gray-100 text-gray-800'}`}>
-                        {typeLabels[t.type] || t.type}
-                      </span>
-                    </div>
-                    <p className="text-gray-800 dark:text-gray-200 font-medium">{t.description}</p>
-                    <div className="text-right text-lg font-bold text-gray-900 dark:text-white mt-2">
-                      GHC {t.amount.toLocaleString()}
-                    </div>
-                  </div>
-                ))
-              )}
+            {/* Mobile Table */}
+            <div className="sm:hidden overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-400 dark:divide-gray-600 border border-gray-400 dark:border-gray-600">
+                <thead className="bg-gray-50 dark:bg-gray-800">
+                  <tr>
+                    <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase border-r border-gray-400 dark:border-gray-600">Date</th>
+                    <th className="px-3 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase border-r border-gray-400 dark:border-gray-600">Type</th>
+                    <th className="px-3 py-3 text-right text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">Amount</th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-400 dark:divide-gray-600">
+                  {filteredTransactions.length === 0 ? (
+                    <tr>
+                      <td colSpan={3} className="text-center py-8 text-gray-400 dark:text-gray-500 text-sm">
+                        No transactions found.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredTransactions.map((t) => (
+                      <tr key={t.id} className="hover:bg-cyan-50 dark:hover:bg-gray-800 transition-all">
+                        <td className="px-3 py-3 border-r border-gray-400 dark:border-gray-600">
+                          <div className="text-xs font-medium text-gray-700 dark:text-gray-200">
+                            {new Date(t.created_at).toLocaleDateString()}
+                          </div>
+                          <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                            {t.description}
+                          </div>
+                        </td>
+                        <td className="px-3 py-3 border-r border-gray-400 dark:border-gray-600">
+                          <span className={`px-2 py-1 rounded-full text-xs font-bold ${typeColors[t.type] || 'bg-gray-200 text-gray-700'}`}>
+                            {typeLabels[t.type] || t.type}
+                          </span>
+                        </td>
+                        <td className="px-3 py-3 text-right">
+                          <div className="text-sm font-bold text-gray-900 dark:text-gray-100">
+                            GHS {t.amount.toLocaleString()}
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
 
           </div>
